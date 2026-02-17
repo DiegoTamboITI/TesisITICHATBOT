@@ -1,0 +1,68 @@
+{% extends "admin/change_list.html" %}
+{% load i18n admin_urls static admin_list %}
+
+{% block result_list %}
+  {% if cl.result_count != 0 or cl.queryset.query.has_filters or cl.search_query %} {# Condición para mostrar la tabla o mensaje de no resultados #}
+    <div class="results">
+      <table id="result_list">
+        <thead>
+          <tr>
+            {# Definimos las cabeceras manualmente basadas en user_list_display_fields #}
+            <th scope="col" class="column-user_display">
+              <div class="text"><span>Usuario</span></div>
+            </th>
+            <th scope="col" class="column-last_message_date">
+              <div class="text"><span>Último Mensaje (Filtrado)</span></div>
+            </th>
+            <th scope="col" class="column-view_conversation_link">
+              <div class="text"><span>Acción</span></div>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for user_obj in page_obj.object_list %} 
+            <tr class="{% cycle 'row1' 'row2' %}">
+              <td>{{ user_obj.display_name_for_admin }}</td>
+              <td>{{ user_obj.last_message_date|date:"d/m/Y H:i:s" }}</td>
+              <td>{{ user_obj.conversation_link_html|safe }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+
+  {% if page_obj.paginator.count == 0 %}
+      <p class="no-results"> 
+          {% if cl.queryset.query.has_filters or cl.search_query %}
+              No se encontraron usuarios cuyos mensajes coincidan con los criterios.
+          {% else %}
+              No hay usuarios con mensajes.
+          {% endif %}
+      </p>
+  {% endif %}
+
+  {# Paginador para la lista de usuarios #}
+  {% if page_obj %}
+    <nav class="pagination" aria-label="Pagination">
+        <span class="step-links">
+            {% if page_obj.has_previous %}
+                <a href="?p={{ page_obj.previous_page_number }}{% for k,v_list in cl.params.items %}{% if k != 'p' %}{% for v in v_list %}&amp;{{ k }}={{ v }}{% endfor %}{% endif %}{% endfor %}">&laquo; Anterior</a>
+            {% endif %}
+
+            <span class="current">
+                Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}.
+            </span>
+
+            {% if page_obj.has_next %}
+                <a href="?p={{ page_obj.next_page_number }}{% for k,v_list in cl.params.items %}{% if k != 'p' %}{% for v in v_list %}&amp;{{ k }}={{ v }}{% endfor %}{% endif %}{% endfor %}">Siguiente &raquo;</a>
+            {% endif %}
+        </span>
+    </nav>
+  {% endif %}
+{% endblock %}
+
+{% block pagination %}
+    {# Lo hemos incluido dentro de result_list para que tenga acceso a page_obj #}
+    {# Si prefieres separarlo, asegúrate de que page_obj esté en el contexto global de la plantilla #}
+{% endblock %} 

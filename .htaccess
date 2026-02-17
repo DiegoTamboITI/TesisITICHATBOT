@@ -1,0 +1,9 @@
+PassengerEnabled on
+PassengerAppEnv production
+PassengerPython /home/jldwezml/virtualenv/chatbot/3.13/bin/python
+
+PassengerEnvVar LANG en_US.UTF-8
+PassengerEnvVar LC_ALL en_US.UTF-8
+PassengerEnvVar PYTHONIOENCODING utf-8
+
+AddDefaultCharset utf-8

@@ -1,0 +1,31 @@
+{% extends "admin/index.html" %}
+{% load i18n static %}
+
+{% block content %}
+    <div id="content-main">
+        {% include "admin/app_list.html" with app_list=app_list show_changelinks=True %}
+    </div>
+    
+    {% if show_metrics_link %}
+    <div class="app-metrics module">
+        <table>
+            <caption>
+                <a href="{% url 'admin:metrics-dashboard' %}" class="section">
+                    📊 {% trans 'Métricas del Chatbot' %}
+                </a>
+            </caption>
+            <tr class="model-metrics">
+                <th scope="row">
+                    <a href="{% url 'admin:metrics-dashboard' %}">
+                        {% trans 'Ver Dashboard de Métricas' %}
+                    </a>
+                </th>
+                <td>&nbsp;</td>
+                <td class="">&nbsp;</td>
+            </tr>
+        </table>
+    </div>
+    {% endif %}
+{% endblock %}
+
+{% block sidebar %}{% endblock %}

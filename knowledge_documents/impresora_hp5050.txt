@@ -1,0 +1,3 @@
+el principal problema de esta impresora es que su cable usb es de mala calidad, por tanto hace mal contacto, lo primero que debe hacer el usuario es retirar y volver a colocar el cable, o directamente colocar uno nuevo.
+
+aunque pareciera estar bien conectado el cable y la computadora reconoce la impresora es normal que esta funcione erraticamente.

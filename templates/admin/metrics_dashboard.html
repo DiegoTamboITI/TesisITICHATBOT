@@ -1,0 +1,785 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% block extrastyle %}
+{{ block.super }}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+<style>
+    .dashboard-container {
+        padding: 20px;
+    }
+    
+    .date-filter {
+        background: #f8f9fa;
+        padding: 15px;
+        border-radius: 4px;
+        margin-bottom: 20px;
+        border: 1px solid #e0e0e0;
+    }
+    
+    .date-filter label {
+        font-weight: 600;
+        margin-right: 5px;
+    }
+    
+    .date-filter input[type="date"] {
+        padding: 5px 8px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        font-size: 14px;
+    }
+    
+    .date-filter .button {
+        padding: 5px 10px;
+        background: #79aec8;
+        color: white;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-block;
+        font-size: 14px;
+    }
+    
+    .date-filter .button:hover {
+        background: #609ab6;
+    }
+    .metrics-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+        gap: 25px;
+        margin-bottom: 30px;
+        width: 100%;
+    }
+    
+    @media (max-width: 1200px) {
+        .metrics-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+    
+    .full-width {
+        grid-column: 1 / -1;
+    }
+    
+    .metric-card {
+        width: 100%;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .metric-card > div {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .plotly-graph-div {
+        width: 100% !important;
+        min-height: 400px;
+        flex: 1;
+    }
+    
+    .js-plotly-plot {
+        width: 100% !important;
+        height: 100% !important;
+    }
+    
+    .graph-container {
+        width: 100%;
+        min-height: 400px;
+        flex: 1;
+        position: relative;
+        background: #fff;
+        border-radius: 6px;
+        padding: 15px;
+        border: 1px solid #e2e8f0;
+    }
+    
+    .user-metrics-details h3 {
+        color: #2c3e50;
+        font-size: 16px;
+        margin-bottom: 15px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #3498db;
+    }
+    
+    .user-metrics-details {
+        margin-top: 30px;
+    }
+    
+    .user-metrics-table {
+        width: 95%;
+        border-collapse: collapse;
+        margin-top: 10px;
+        font-size: 0.9em;
+        background: white;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+    
+    .user-metrics-table th {
+        background-color: #f7fafc;
+        color: #4a5568;
+        font-weight: 600;
+        text-align: left;
+        padding: 12px 15px;
+        border-bottom: 2px solid #e2e8f0;
+    }
+    
+    .user-metrics-table td {
+        padding: 12px 15px;
+        border-bottom: 1px solid #edf2f7;
+        vertical-align: middle;
+    }
+    
+    .user-metrics-table tr:last-child td {
+        border-bottom: none;
+    }
+    
+    .user-metrics-table tr:hover {
+        background-color: #f8fafc;
+    }
+    
+    .user-metrics-table .text-right {
+        text-align: right;
+    }
+    
+    .user-metrics-table .user-name a {
+        color: #2b6cb0;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+    
+    .user-metrics-table .user-name a:hover {
+        text-decoration: underline;
+    }
+    
+    .user-metrics-table .user-name i {
+        color: #718096;
+        font-size: 0.9em;
+    }
+    
+    .table-responsive {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        margin: 0 -25px -25px;
+        width: calc(100% + 50px);
+        padding: 0 25px 25px;
+    }
+    
+    @media (max-width: 768px) {
+        .table-responsive {
+            margin: 0 -15px -15px;
+            width: calc(100% + 30px);
+            padding: 0 15px 15px;
+        }
+    }
+    
+    .no-data-message {
+        min-height: 400px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        color: #666;
+    }
+    
+    .no-data-message i {
+        font-size: 2em;
+        margin-bottom: 10px;
+        display: block;
+    }
+    
+    .feedback-stats {
+        margin-top: 20px;
+        padding: 15px;
+        background-color: #f8fafc;
+        border-radius: 8px;
+        font-size: 0.9em;
+        color: #4a5568;
+        text-align: left;
+        line-height: 1.7;
+        border-left: 4px solid #4299e1;
+    }
+    
+    .feedback-stats p {
+        margin: 8px 0;
+        padding: 8px 0;
+        border-bottom: 1px solid #edf2f7;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .feedback-stats p:last-child {
+        border-bottom: none;
+        margin-bottom: 0;
+        padding-bottom: 0;
+    }
+    
+    .feedback-stats i {
+        width: 20px;
+        text-align: center;
+    }
+    .metrics-header {
+        grid-column: 1 / -1;
+        margin-bottom: 20px;
+    }
+    .date-filter {
+        background: #f8f9fa;
+        padding: 15px;
+        border-radius: 6px;
+        margin-bottom: 20px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+    .date-filter form {
+        display: flex;
+        gap: 15px;
+        flex-wrap: wrap;
+        align-items: flex-end;
+    }
+    .form-group {
+        margin-bottom: 0;
+    }
+    .form-group label {
+        display: block;
+        margin-bottom: 5px;
+        font-weight: 500;
+        color: #666;
+    }
+    .form-group input[type="date"] {
+        padding: 8px 12px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        font-size: 14px;
+    }
+    .form-actions {
+        display: flex;
+        gap: 10px;
+    }
+    .btn {
+        padding: 8px 16px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 14px;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+    }
+    .btn-primary {
+        background-color: #417690;
+        color: white;
+    }
+    .btn-secondary {
+        background-color: #6c757d;
+        color: white;
+    }
+    .btn:hover {
+        opacity: 0.9;
+    }
+    .metric-card {
+        background: #fff;
+        border-radius: 10px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        padding: 25px;
+        margin-bottom: 25px;
+        border: 1px solid #e2e8f0;
+        transition: box-shadow 0.2s ease;
+    }
+    
+    .metric-card:hover {
+        box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+    }
+    
+    .metric-card h2 {
+        color: #2d3748;
+        font-size: 1.2em;
+        margin-top: 0;
+        margin-bottom: 20px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid #edf2f7;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .metric-card h2 i {
+        color: #4a5568;
+    }
+    
+    .metric-card h3 {
+        color: #4a5568;
+        font-size: 1em;
+        margin: 25px 0 15px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid #edf2f7;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .metric-card h2 {
+        margin-top: 0;
+        color: #666;
+        font-size: 1.1em;
+        border-bottom: 1px solid #eee;
+        padding-bottom: 10px;
+        margin-bottom: 15px;
+    }
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+
+    
+    .stat-icon {
+        font-size: 1.8em;
+        color: #417690;
+        margin-bottom: 10px;
+    }
+    
+    .stat-value {
+        font-size: 1.8em;
+        font-weight: 700;
+        color: #2c3e50;
+        margin: 5px 0;
+    }
+    
+    .stat-percentage {
+        font-size: 0.7em;
+        color: #7f8c8d;
+        font-weight: normal;
+    }
+    .stat-card h3 {
+        margin: 0 0 10px 0;
+        font-size: 0.9em;
+        color: #666;
+    }
+    
+    .stat-value {
+        font-size: 1.8em;
+        font-weight: bold;
+        color: #417690;
+    }
+    
+    .stat-percentage {
+        font-size: 0.7em;
+        color: #666;
+        font-weight: normal;
+    }
+    .no-data-message {
+        text-align: center;
+        padding: 50px 20px;
+        background: #f8fafc;
+        border-radius: 8px;
+        border: 1px dashed #cbd5e0;
+        margin: 20px 0;
+        color: #718096;
+    }
+    
+    .no-data-message i {
+        font-size: 2.5em;
+        color: #a0aec0;
+        margin-bottom: 15px;
+        display: block;
+    }
+    
+    .no-data-message p {
+        margin: 10px 0 0;
+        font-size: 1.1em;
+    }
+    .no-data-message i {
+        font-size: 3em;
+        color: #999;
+        margin-bottom: 15px;
+        display: block;
+    }
+    .stat-card h3 {
+        color: #666;
+    }
+    .stat-card .value {
+        font-size: 1.8em;
+        font-weight: bold;
+        color: #333;
+    }
+    .date-range {
+        color: #666;
+        margin-bottom: 20px;
+        font-style: italic;
+    }
+    .plotly-graph-div {
+        width: 100%;
+        min-height: 400px;
+    }
+    
+    /* Scrollbar personalizado para lista de usuarios */
+    .user-metrics-details div[style*="overflow-y"] {
+        scrollbar-width: thin;
+        scrollbar-color: #3498db #f1f1f1;
+    }
+    
+    .user-metrics-details div[style*="overflow-y"]::-webkit-scrollbar {
+        width: 6px;
+    }
+    
+    .user-metrics-details div[style*="overflow-y"]::-webkit-scrollbar-track {
+        background: #f1f1f1;
+        border-radius: 3px;
+    }
+    
+    .user-metrics-details div[style*="overflow-y"]::-webkit-scrollbar-thumb {
+        background: #3498db;
+        border-radius: 3px;
+    }
+    
+    .user-metrics-details div[style*="overflow-y"]::-webkit-scrollbar-thumb:hover {
+        background: #2980b9;
+    }
+    
+    /* Animacion suave para hover en enlaces */
+    .user-metrics-details a {
+        transition: color 0.2s ease, font-weight 0.2s ease;
+    }
+    
+    .user-metrics-details a:hover {
+        color: #3498db !important;
+        font-weight: 600;
+    }
+    
+    /* Mejorar tabla de categorias */
+    .user-metrics-table tbody tr:hover {
+        background-color: #f8f9fa !important;
+        transition: background-color 0.2s ease;
+    }
+    
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+    
+    .stat-card {
+        color: white;
+        padding: 25px;
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    
+    .stat-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+    
+    .stat-icon {
+        font-size: 2.5em;
+        opacity: 0.9;
+        margin-bottom: 10px;
+    }
+    
+    .stat-value {
+        font-size: 2em;
+        font-weight: bold;
+        margin: 10px 0;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    {% if not has_data %}
+        <div class="no-data-message" style="text-align: center; padding: 50px 20px; background: #f8f9fa; border-radius: 8px; margin: 20px 0; border: 1px dashed #dee2e6;">
+            <i class="fas fa-chart-pie" style="font-size: 48px; color: #6c757d; margin-bottom: 20px;"></i>
+            <h2 style="color: #495057; margin-bottom: 15px;">{% trans 'No hay datos disponibles' %}</h2>
+            <p style="color: #6c757d; font-size: 16px; max-width: 600px; margin: 0 auto 20px;">
+                {{ message|default:'No se encontraron datos para el rango de fechas seleccionado.' }}
+            </p>
+            <div style="margin-top: 20px;">
+                <p style="color: #6c757d; margin-bottom: 15px;">{% trans 'Puedes intentar:' %}</p>
+                <ul style="list-style: none; padding: 0; margin: 0 0 20px 0; display: inline-block; text-align: left;">
+                    <li style="margin-bottom: 8px;"><i class="fas fa-calendar-alt" style="color: #4e73df; margin-right: 8px;"></i> {% trans 'Seleccionar un rango de fechas diferente' %}</li>
+                    <li style="margin-bottom: 8px;"><i class="fas fa-sync-alt" style="color: #4e73df; margin-right: 8px;"></i> {% trans 'Actualizar la pagina para intentar de nuevo' %}</li>
+                    <li><i class="fas fa-question-circle" style="color: #4e73df; margin-right: 8px;"></i> {% trans 'Verificar que el chatbot haya sido utilizado en las fechas seleccionadas' %}</li>
+                </ul>
+            </div>
+            <div style="margin-top: 30px;">
+                <a href="?start_date={% now 'Y-m-d' %}&end_date={% now 'Y-m-d' %}" class="button" style="background: #4e73df; color: white; padding: 10px 20px; border-radius: 4px; text-decoration: none; display: inline-block; margin: 0 5px;">
+                    <i class="fas fa-calendar-day"></i> {% trans 'Ver hoy' %}
+                </a>
+                <a href="?start_date={% now 'Y-m-d' %}&end_date={% now 'Y-m-d' %}" class="button" style="background: #1cc88a; color: white; padding: 10px 20px; border-radius: 4px; text-decoration: none; display: inline-block; margin: 0 5px;">
+                    <i class="fas fa-sync-alt"></i> {% trans 'Recargar' %}
+                </a>
+            </div>
+        </div>
+    {% else %}
+        <div class="metrics-header">
+            <!-- Formulario de filtro por fechas -->
+            <div class="date-filter" style="margin: 20px 0;">
+                <form method="get" action="">
+                    <label for="start_date">{% trans 'Fecha de inicio:' %}</label>
+                    <input type="date" id="start_date" name="start_date" value="{{ start_date|default:'' }}" 
+                           max="{{ end_date|default:'' }}">
+                    
+                    <label for="end_date" style="margin-left: 10px;">{% trans 'Fecha de fin:' %}</label>
+                    <input type="date" id="end_date" name="end_date" value="{{ end_date|default:'' }}" 
+                           min="{{ start_date|default:'' }}" max="{% now 'Y-m-d' %}">
+                    
+                    <button type="submit" class="button" style="margin-left: 10px;">
+                        <i class="fas fa-filter"></i> {% trans 'Filtrar' %}
+                    </button>
+                    
+                    <a href="?" class="button" style="margin-left: 10px;">
+                        <i class="fas fa-undo"></i> {% trans 'Restablecer' %}
+                    </a>
+                </form>
+            </div>
+            
+            <div class="date-range" style="margin-bottom: 20px; font-weight: bold;">
+                {% if start_date and end_date %}
+                    {% blocktrans with start_date=start_date end_date=end_date %}Periodo: {{ start_date }} al {{ end_date }}{% endblocktrans %}
+                {% else %}
+                    {% trans 'Mostrando los ultimos 30 dias' %}
+                {% endif %}
+            </div>
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-comments"></i></div>
+                <h3>{% trans 'Total de Mensajes' %}</h3>
+                <div class="stat-value">{{ total_messages|floatformat:0|default:0 }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-users"></i></div>
+                <h3>{% trans 'Usuarios unicos' %}</h3>
+                <div class="stat-value">{{ total_users|floatformat:0|default:0 }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-thumbs-up"></i></div>
+                <h3>{% trans 'Feedback Positivo' %}</h3>
+                <div class="stat-value">{{ feedback_stats.positive|default:0 }} <span class="stat-percentage">
+                    {% if feedback_stats.total %}
+                        {% widthratio feedback_stats.positive feedback_stats.total 100 as positive_pct %}
+                        ({{ positive_pct }}%)
+                    {% endif %}
+                </span></div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-thumbs-down"></i></div>
+                <h3>{% trans 'Feedback Negativo' %}</h3>
+                <div class="stat-value">{{ feedback_stats.negative|default:0 }} <span class="stat-percentage">
+                    {% if feedback_stats.total %}
+                        {% widthratio feedback_stats.negative feedback_stats.total 100 as negative_pct %}
+                        ({{ negative_pct }}%)
+                    {% endif %}
+                </span></div>
+            </div>
+        </div>
+        
+        <div class="metrics-grid">
+            <!-- Grafico de Actividad del Chatbot -->
+            <div class="metric-card" style="grid-column: 1 / -1;">
+                <h2>{% trans 'Actividad del Chatbot' %}</h2>
+                <div style="width: 100%;">
+                    {% if daily_metrics %}
+                        <div style="width: 100%; min-height: 400px;">
+                            {{ daily_metrics|safe }}
+                        </div>
+                    {% else %}
+                        <div style="min-height: 400px; display: flex; align-items: center; justify-content: center; text-align: center; color: #666;">
+                            <div>
+                                <i class="fas fa-chart-line" style="font-size: 2em; margin-bottom: 10px; display: block;"></i>
+                                <p>{% trans 'No hay datos de actividad disponibles' %}</p>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Grafico de Actividad por Hora del Dia -->
+            <div class="metric-card" style="grid-column: 1 / -1;">
+                <h2>{% trans 'Actividad por Hora del Dia' %}</h2>
+                <div style="width: 100%;">
+                    {% if hourly_metrics %}
+                        <div style="width: 100%; min-height: 400px;">
+                            {{ hourly_metrics|safe }}
+                        </div>
+                    {% else %}
+                        <div style="min-height: 400px; display: flex; align-items: center; justify-content: center; text-align: center; color: #666;">
+                            <div>
+                                <i class="fas fa-chart-bar" style="font-size: 2em; margin-bottom: 10px; display: block;"></i>
+                                <p>{% trans 'No hay datos de actividad por hora disponibles' %}</p>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            
+            <!-- Categorias mas comunes -->
+            {% if category_metrics %}
+            <div class="metric-card" style="grid-column: 1 / -1;">
+                <h2><i class="fas fa-tags"></i> {% trans 'Categorias de Consultas' %}</h2>
+                <div style="width: 100%;">
+                    <div style="width: 100%; min-height: 400px;">
+                        {{ category_metrics|safe }}
+                    </div>
+                </div>
+                
+                {% if category_data %}
+                <div class="user-metrics-details" style="margin-top: 20px;">
+                    <h3><i class="fas fa-list"></i> {% trans 'Top 15 Categorias con Detalle de Usuarios' %}</h3>
+                    <div class="table-responsive">
+                        <table class="user-metrics-table">
+                            <thead>
+                                <tr>
+                                    <th style="text-align: center;">#</th>
+                                    <th>{% trans 'Categoria' %}</th>
+                                    <th class="text-right">{% trans 'Consultas' %}</th>
+                                    <th class="text-right">{% trans 'Porcentaje' %}</th>
+                                    <th class="text-right">{% trans 'Usuarios' %}</th>
+                                    <th style="min-width: 200px;">{% trans 'Detalle de Usuarios' %}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for cat in category_data %}
+                                    <tr class="{% cycle 'even' 'odd' %}" style="border-bottom: 1px solid #edf2f7;">
+                                        <td style="text-align: center; font-weight: bold; color: #417690; font-size: 14px;">
+                                            {{ forloop.counter }}
+                                        </td>
+                                        <td style="font-weight: 500;">
+                                            <i class="fas fa-tag" style="color: #6c757d; margin-right: 8px;"></i>
+                                            {{ cat.category|title }}
+                                        </td>
+                                        <td class="text-right"><strong>{{ cat.count }}</strong></td>
+                                        <td class="text-right">
+                                            <span style="background: #e3f2fd; padding: 4px 10px; border-radius: 4px; font-weight: 600; color: #1976d2;">
+                                                {{ cat.percentage }}%
+                                            </span>
+                                        </td>
+                                        <td class="text-right">
+                                            <span style="background: #f3e5f5; padding: 4px 10px; border-radius: 4px; font-weight: 600; color: #7b1fa2;">
+                                                {{ cat.unique_users }}
+                                            </span>
+                                        </td>
+                                        <td style="font-size: 12px;">
+                                            {% if cat.users %}
+                                                <div style="max-height: 80px; overflow-y: auto; padding: 5px 0;">
+                                                    {% for user in cat.users %}
+                                                        <div style="margin-bottom: 4px; padding: 3px 8px; background: #f8f9fa; border-radius: 3px; display: flex; justify-content: space-between; align-items: center;">
+                                                            <span>
+                                                                <i class="fas fa-user" style="color: #95a5a6; margin-right: 5px; font-size: 10px;"></i>
+                                                                <a href="/chat-admin/conversaciones/usuario/{{ user.id }}/" 
+                                                                   style="color: #2c3e50; text-decoration: none;"
+                                                                   title="Ver conversacion">
+                                                                    {{ user.name }}
+                                                                </a>
+                                                            </span>
+                                                            <span style="background: #dee2e6; padding: 2px 6px; border-radius: 2px; font-size: 11px; font-weight: 500;">
+                                                                {{ user.count }}
+                                                            </span>
+                                                        </div>
+                                                    {% endfor %}
+                                                </div>
+                                            {% else %}
+                                                <span style="color: #999;">-</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div style="margin-top: 15px; padding: 12px; background: #f8f9fa; border-left: 4px solid #3498db; border-radius: 4px;">
+                        <p style="margin: 0; font-size: 13px; color: #555;">
+                            <i class="fas fa-info-circle" style="color: #3498db; margin-right: 5px;"></i>
+                            <strong>Nota:</strong> Los porcentajes estan calculados sobre el total de mensajes con categoria ({{ category_data.0.count|add:category_data.1.count|default:0 }} mensajes). 
+                            Puedes hacer clic en el nombre de un usuario para ver su conversacion completa.
+                        </p>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+            {% endif %}
+            
+            <!-- Metricas por Usuario -->
+            <div class="metric-card full-width">
+                <h2>{% trans 'Metricas por Usuario' %}</h2>
+                <div class="graph-container" style="min-height: 500px;">
+                    {% if user_metrics %}
+                        {{ user_metrics|safe }}
+                    {% else %}
+                        <div class="no-data-message">
+                            <i class="fas fa-users"></i>
+                            <p>{% trans 'No hay datos de usuarios disponibles' %}</p>
+                        </div>
+                    {% endif %}
+                </div>
+                
+                {% if users_data %}
+                    <div class="user-metrics-details">
+                        <h3><i class="fas fa-table"></i> {% trans 'Detalle por Usuario' %}</h3>
+                        <div class="table-responsive">
+                            <table class="user-metrics-table">
+                                <thead>
+                                    <tr>
+                                        <th>{% trans 'Usuario' %}</th>
+                                        <th class="text-right">{% trans 'Mensajes' %}</th>
+                                        <th class="text-right">{% trans 'Enviados' %}</th>
+                                        <th class="text-right">{% trans 'Recibidos' %}</th>
+                                        <th class="text-right">{% trans 'Feedback +' %}</th>
+                                        <th class="text-right">{% trans 'Feedback -' %}</th>
+                                        <th class="text-right">{% trans 'Ratio' %}</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for user in users_data %}
+                                        <tr class="{% cycle 'even' 'odd' %}">
+                                            <td class="user-name">
+                                                <a href="/chat-admin/conversaciones/usuario/{{ user.id }}/" title="{% trans 'Ver conversacion del usuario' %}">
+                                                    <i class="fas fa-comments"></i> {{ user.full_name|default:user.username }}
+                                                </a>
+                                            </td>
+                                            <td class="text-right"><strong>{{ user.total_messages }}</strong></td>
+                                            <td class="text-right">{{ user.user_messages }}</td>
+                                            <td style="padding: 10px; text-align: right;">{{ user.bot_messages }}</td>
+                                            <td style="padding: 10px; text-align: right; color: #2e7d32;">{{ user.positive_feedback }}</td>
+                                            <td style="padding: 10px; text-align: right; color: #c62828;">{{ user.negative_feedback }}</td>
+                                            <td style="padding: 10px; text-align: right; font-weight: 500;">
+                                                {% if user.feedback_ratio is not None %}
+                                                    {{ user.feedback_ratio|floatformat:2 }}
+                                                {% else %}
+                                                    -
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block footer %}
+{{ block.super }}
+<script>
+    // Scripts adicionales pueden ir aqui
+    document.addEventListener('DOMContentLoaded', function() {
+        // Asegurar que los graficos se redimensionen correctamente
+        window.dispatchEvent(new Event('resize'));
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,2377 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    {% if customization %}
+    <meta name="description" content="{{ customization.meta_description }}">
+    {% if customization.allow_indexing %}
+    <meta name="robots" content="index, follow">
+    {% else %}
+    <meta name="robots" content="noindex, nofollow">
+    {% endif %}
+    {% if customization.favicon %}
+    <link rel="shortcut icon" href="{{ customization.favicon.url }}" type="image/x-icon">
+    {% endif %}
+    {% endif %}
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% if customization %}{{ customization.site_description }}{% else %}Chatbot Profesional Avanzado{% endif %}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-9ndCyUaIbzAi2FUVXJi0CjmCapSmO7SnpJef0486qhLnuZ2cdeRhO02iuK6FUUVM" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <style>
+        :root {
+            /* Tema Claro */
+            --body-bg-light: #f4f6f8; /* Un gris ligeramente más azulado */
+            --chat-bg-light: #ffffff;
+            --text-color-light: #1c1e21; /* Negro Facebook */
+            --muted-text-color-light: #606770;
+            --header-bg-light: #ffffff;
+            --header-fg-light: #1c1e21;
+            --header-border-light: #e0e0e0;
+            --input-bg-light: #f0f2f5; /* Ligeramente diferente al chat-bg */
+            --input-border-light: #ccd0d5;
+            --input-focus-border-light: #0052cc;
+            --primary-color-light: #0052cc; /* Azul para botones de envío, etc. */
+            --primary-fg-color-light: #ffffff;
+            --scrollbar-bg-light: #e9ebee;
+            --scrollbar-thumb-light: #bcc0c4;
+            --scrollbar-thumb-hover-light: #a2a7ac;
+
+            /* Colores de Burbujas - Modo Claro */
+            --user-message-bg-light: #007AFF; /* Azul estándar de Apple, refinado y probado */
+            --user-message-fg-light: #ffffff;
+            --bot-message-bg-light: #F0F2F5;  /* Un gris más claro y sutil, estilo iMessage/Facebook */
+            --bot-message-fg-light: #1c1e21;
+            --bot-message-border-light: #e0e0e0;
+            --message-shadow: 0 2px 4px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.1);
+            --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
+            /* Tema Oscuro */
+            --body-bg-dark: #18191a; /* Un poco más claro que #121212 */
+            --chat-bg-dark: #242526;
+            --text-color-dark: #e4e6eb;
+            --muted-text-color-dark: #b0b3b8;
+            --header-bg-dark: #242526;
+            --header-fg-dark: #e4e6eb;
+            --header-border-dark: #3a3f44;
+            --input-bg-dark: #3a3b3c;
+            --input-border-dark: #4a4d50;
+            --input-focus-border-dark: #4599ff;
+            --primary-color-dark: #4599ff;
+            --primary-fg-color-dark: #ffffff;
+            --scrollbar-bg-dark: #2f3031;
+            --scrollbar-thumb-dark: #535455;
+            --scrollbar-thumb-hover-dark: #6a6b6c;
+            
+            /* Colores de Burbujas - Modo Oscuro */
+            --user-message-bg-dark: #007AFF;
+            --user-message-fg-dark: #ffffff;
+            --bot-message-bg-dark: #3a3b3c;
+            --bot-message-fg-dark: #e2e8f0;
+            --bot-message-border-dark: #4a5568;
+            --message-shadow-dark: 0 2px 4px rgba(0, 0, 0, 0.2), 0 1px 2px rgba(0, 0, 0, 0.3);
+
+            /* Transiciones */
+            --transition-speed: 0.2s; /* Transición un poco más rápida */
+        }
+
+        /* Aplicación de variables por tema */
+        body {
+            background-color: var(--body-bg-light);
+            color: var(--text-color-light);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            margin: 0;
+            padding: 1rem;
+            padding-bottom: 4rem; /* Espacio para el footer fijo */
+            min-height: 100vh;
+            transition: background-color var(--transition-speed) ease, color var(--transition-speed) ease;
+        }
+        [data-theme="dark"] body {
+            background-color: var(--body-bg-dark);
+            color: var(--text-color-dark);
+        }
+
+        .chat-wrapper {
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 1rem 0;
+        }
+
+        .chat-container {
+            width: 100%;
+            max-width: 700px;
+            height: calc(100vh - 3rem); /* Ajuste fino de altura */
+            max-height: 85vh;
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1); /* Sombra más pronunciada pero suave */
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            background: var(--chat-bg-light);
+            border: 1px solid var(--header-border-light);
+            transition: background-color var(--transition-speed) ease, border-color var(--transition-speed) ease;
+            position: relative; /* Necesario para el posicionamiento absoluto del botón */
+        }
+        [data-theme="dark"] .chat-container {
+            background: var(--chat-bg-dark);
+            border: 1px solid var(--header-border-dark);
+        }
+
+        .chat-header {
+            background-color: var(--header-bg-light);
+            color: var(--header-fg-light);
+            border-bottom: 1px solid var(--header-border-light);
+            padding: 12px 15px;
+            display: flex;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000; /* Asegura que esté por encima de otros elementos */
+            width: 100%;
+            box-sizing: border-box;
+        }
+        
+/* Ajustes para móviles */
+@media (max-width: 768px) {
+    .chat-header {
+        height: 60px; /* Altura fija para móviles */
+        padding: 10px 15px;
+        position: fixed; /* Fijar en la parte superior */
+        top: 0;
+        left: 0;
+        right: 0;
+    }
+
+    /* Ajustar el contenedor principal para que no quede debajo del header */
+    .chat-container {
+        padding-top: 60px; /* Igual a la altura del header */
+        height: calc(100vh - 60px) !important; /* Ajustar altura restante */
+        overflow-y: auto; /* Permitir scroll */
+    }
+
+    /* Asegurar que el contenido del chat no se oculte */
+    .chat-messages {
+        padding-top: 10px;
+    }
+}
+
+/* Asegurar que el botón de menú sea táctil en móviles */
+#sidebarToggle {
+    padding: 8px;
+    font-size: 1.2rem;
+    z-index: 1001; /* Por encima del header */
+}
+
+/* Ajustes para el tema oscuro en móviles */
+[data-theme="dark"] .chat-header {
+    background-color: var(--header-bg-dark);
+    color: var(--header-fg-dark);
+    border-bottom: 1px solid var(--header-border-dark);
+}        
+        
+        
+        
+        [data-theme="dark"] .chat-header {
+            background-color: var(--header-bg-dark);
+            color: var(--header-fg-dark);
+            border-bottom: 1px solid var(--header-border-dark);
+        }
+        .chat-header .title-text {
+            flex-grow: 1;
+            text-align: center;
+            margin-left: 30px; /* Espacio para el botón de tema */
+        }
+        .theme-toggle {
+            background: none;
+            border: none;
+            color: var(--text-color-light);
+            font-size: 1.1rem;
+            cursor: pointer;
+            padding: 5px;
+            opacity: 0.8;
+            transition: opacity var(--transition-speed) ease, color var(--transition-speed) ease;
+            width: 30px; /* Ancho fijo */
+        }
+        [data-theme="dark"] .theme-toggle {
+            color: var(--text-color-dark);
+        }
+        .theme-toggle:hover { opacity: 1; }
+
+        .chat-messages {
+            flex-grow: 1;
+            padding: 15px;
+            overflow-y: auto;
+            background-color: var(--chat-bg-light);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            scrollbar-width: thin;
+            scrollbar-color: var(--scrollbar-thumb-light) var(--scrollbar-bg-light);
+            transition: background-color var(--transition-speed) ease;
+            padding-bottom: 50px; /* Espacio para que el botón no tape el último mensaje */
+        }
+        [data-theme="dark"] .chat-messages {
+            background-color: var(--chat-bg-dark);
+            scrollbar-color: var(--scrollbar-thumb-dark) var(--scrollbar-bg-dark);
+            border-bottom: none;
+            background-color: var(--chat-bg-dark);
+        }
+        .chat-messages::-webkit-scrollbar { width: 6px; }
+        .chat-messages::-webkit-scrollbar-track { background: transparent; }
+        .chat-messages::-webkit-scrollbar-thumb { background-color: var(--scrollbar-thumb-light); border-radius: 3px; }
+        .chat-messages::-webkit-scrollbar-thumb:hover { background-color: var(--scrollbar-thumb-hover-light); }
+        [data-theme="dark"] .chat-messages::-webkit-scrollbar-track { background: transparent; }
+        [data-theme="dark"] .chat-messages::-webkit-scrollbar-thumb { background-color: var(--scrollbar-thumb-dark); }
+        [data-theme="dark"] .chat-messages::-webkit-scrollbar-thumb:hover { background-color: var(--scrollbar-thumb-hover-dark); }
+
+        .message-wrapper { 
+            margin: 0.5em 0.8em; 
+            display: flex; 
+            flex-direction: column;
+            max-width: 85%;
+            transition: var(--transition-smooth);
+            width: fit-content;
+        }
+        .message-wrapper:hover {
+            transform: translateY(-1px);
+        }
+        .user-message-wrapper {
+            margin-left: auto;
+            margin-right: 0.8em;
+        }
+        .bot-message-wrapper {
+            margin-right: auto;
+            margin-left: 0.8em;
+        }
+        .user-message-wrapper { align-self: flex-end; align-items: flex-end; }
+        .bot-message-wrapper { align-self: flex-start; align-items: flex-start; }
+
+        .message {
+            padding: 12px 16px;
+            border-radius: 12px;
+            line-height: 1.6;
+            box-shadow: var(--message-shadow);
+            transition: var(--transition-smooth);
+            position: relative;
+            max-width: 100%;
+            margin: 2px 0;
+            word-wrap: break-word;
+            min-height: 44px;
+            display: inline-flex;
+            align-items: center;
+            overflow-wrap: break-word;
+            border: 1px solid transparent;
+            box-sizing: border-box;
+        }
+        .message.user-message {
+            background-color: var(--user-message-bg-light);
+            color: var(--user-message-fg-light);
+            border: none;
+            margin-left: auto;
+            margin-right: 8px;
+            border-bottom-right-radius: 4px;
+            box-shadow: 0 2px 4px rgba(74, 144, 226, 0.2);
+            font-weight: 500;
+            display: inline-flex;
+            flex-direction: column;
+            align-items: flex-end;
+        }
+        [data-theme="dark"] .message.user-message {
+            background-color: var(--user-message-bg-dark);
+            color: var(--user-message-fg-dark);
+            border: none;
+        }
+        .message.bot-message {
+            background-color: var(--bot-message-bg-light);
+            color: var(--bot-message-fg-light);
+            border: 1px solid var(--bot-message-border-light);
+            border-bottom-left-radius: 4px;
+            margin-right: 8px;
+            display: inline-flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        [data-theme="dark"] .message.bot-message {
+            background-color: var(--bot-message-bg-dark);
+            color: var(--bot-message-fg-dark);
+            border: 1px solid var(--bot-message-border-dark);
+        }
+
+        .message-content p {
+            margin: 0 0 1em 0; /* Más espacio entre párrafos */
+            font-size: 0.95rem;
+            line-height: 1.7; /* Mejor interlineado */
+            color: inherit;
+        }
+        .message-content p:last-child {
+            margin-bottom: 0;
+        }
+        .message-content p:last-child { margin-bottom: 0; }
+        .message-content > *:first-child { margin-top: 0; }
+        .message-content > *:last-child { margin-bottom: 0; }
+        
+        /* Estilos para contenido Markdown del Bot */
+        .bot-message .message-content { line-height: 1.6; }
+        .bot-message .message-content h1,
+        .bot-message .message-content h2,
+        .bot-message .message-content h3 {
+            margin-top: 0.8em; margin-bottom: 0.4em; font-weight: 600; line-height: 1.3;
+            color: var(--bot-message-fg-light); /* Hereda color del bot */
+        }
+        [data-theme="dark"] .bot-message .message-content h1,
+        [data-theme="dark"] .bot-message .message-content h2,
+        [data-theme="dark"] .bot-message .message-content h3 {
+            color: var(--bot-message-fg-dark);
+        }
+        .bot-message .message-content h1 { font-size: 1.25rem; }
+        .bot-message .message-content h2 { font-size: 1.1rem; }
+        .bot-message .message-content h3 { font-size: 1.0rem; }
+        .bot-message .message-content ul, .bot-message .message-content ol { padding-left: 1.5em; margin-bottom: 0.6em; }
+        .bot-message .message-content li { margin-bottom: 0.2em; line-height: 1.5; overflow-wrap: break-word; }
+        .bot-message .message-content code { /* Código en línea */
+            background-color: rgba(0,0,0,0.08); 
+            padding: 0.2em 0.4em; 
+            border-radius: 4px; 
+            font-family: 'Fira Code', 'Cascadia Code', 'Consolas', monospace; 
+            font-size: 0.85em; 
+            color: #e83e8c;
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+        [data-theme="dark"] .bot-message .message-content code { background-color: rgba(255,255,255,0.15); color: var(--bot-message-fg-dark); }
+        .bot-message .message-content pre { /* Bloque de código */
+            background-color: #f8f9fa; 
+            padding: 1em; 
+            border-radius: 8px; 
+            overflow-x: auto;
+            margin: 1.2em 0; 
+            font-family: 'Fira Code', 'Cascadia Code', 'Consolas', monospace; 
+            font-size: 0.85em; 
+            line-height: 1.6;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.04);
+            border: 1px solid rgba(0,0,0,0.06);
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        [data-theme="dark"] .bot-message .message-content pre { background-color: rgba(255,255,255,0.1); color: var(--bot-message-fg-dark);}
+        .bot-message .message-content pre code { background-color: transparent; padding: 0; font-size: inherit; word-break: normal; white-space: inherit; }
+        .bot-message .message-content blockquote { 
+            border-left: 3px solid var(--primary-color-light); 
+            padding: 0.8em 1.2em; 
+            margin: 1em 0; 
+            font-style: normal;
+            color: var(--muted-text-color-light); 
+            line-height: 1.7;
+            background-color: rgba(74, 144, 226, 0.05);
+            border-radius: 0 6px 6px 0;
+        }
+        [data-theme="dark"] .bot-message .message-content blockquote { border-left-color: var(--primary-color-dark); color: var(--muted-text-color-dark); }
+        .bot-message .message-content a { color: var(--primary-color-light); text-decoration: none; }
+        .bot-message .message-content a:hover { text-decoration: underline; }
+        [data-theme="dark"] .bot-message .message-content a { color: var(--primary-color-dark); }
+
+        .message-meta {
+            font-size: 0.72em; /* Ligeramente más pequeño para metadatos */
+            color: var(--muted-text-color-light);
+            margin-top: 8px;
+            padding: 0 8px; /* Ajuste de padding */
+            display: flex;
+            align-items: center;
+            width: 100%; /* Ocupar el ancho del wrapper */
+            transition: color var(--transition-speed) ease;
+        }
+        [data-theme="dark"] .message-meta { color: var(--muted-text-color-dark); }
+        .user-message-wrapper .message-meta { justify-content: flex-end; /* Timestamp a la derecha */ }
+        .bot-message-wrapper .message-meta { justify-content: space-between; /* Timestamp izq, acciones der */ }
+        .feedback-actions { 
+            display: flex; 
+            gap: 8px;
+            align-items: center;
+            margin-left: 8px;
+        }
+        .feedback-btn {
+            background: none; border: none;
+            color: var(--muted-text-color-light);
+            cursor: pointer; font-size: 1.2em; /* Iconos de feedback un poco más grandes */
+            padding: 0; line-height: 1;
+            transition: color 0.2s ease, transform 0.1s ease;
+        }
+        [data-theme="dark"] .feedback-btn { color: var(--muted-text-color-dark); }
+        .feedback-btn:hover { color: var(--text-color-light); transform: scale(1.1); }
+        [data-theme="dark"] .feedback-btn:hover { color: var(--text-color-dark); }
+        .feedback-btn.selected-like { color: var(--primary-color-light); }
+        [data-theme="dark"] .feedback-btn.selected-like { color: var(--primary-color-dark); }
+        .feedback-btn.selected-dislike { color: #dc3545; /* Rojo */ }
+
+        /* Botón de Reintentar - Diseño moderno y responsive */
+        .retry-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            margin-top: 12px;
+            background: linear-gradient(135deg, var(--primary-color-light) 0%, #0066ff 100%);
+            color: white;
+            border: none;
+            border-radius: 24px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 12px rgba(0, 82, 204, 0.25);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .retry-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.5s;
+        }
+
+        .retry-button:hover::before {
+            left: 100%;
+        }
+
+        .retry-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 82, 204, 0.35);
+        }
+
+        .retry-button:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 8px rgba(0, 82, 204, 0.3);
+        }
+
+        .retry-button:disabled {
+            background: var(--muted-text-color-light);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .retry-button i {
+            font-size: 1.1em;
+            animation: none;
+        }
+
+        .retry-button.loading i {
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        [data-theme="dark"] .retry-button {
+            background: linear-gradient(135deg, var(--primary-color-dark) 0%, #5aa3ff 100%);
+            box-shadow: 0 4px 12px rgba(69, 153, 255, 0.25);
+        }
+
+        [data-theme="dark"] .retry-button:hover {
+            box-shadow: 0 6px 20px rgba(69, 153, 255, 0.35);
+        }
+
+        /* Error indicator en el mensaje */
+        .message.error-message {
+            border-left: 4px solid #dc3545;
+            background-color: rgba(220, 53, 69, 0.05);
+        }
+
+        [data-theme="dark"] .message.error-message {
+            border-left: 4px solid #ff6b6b;
+            background-color: rgba(255, 107, 107, 0.1);
+        }
+
+        .error-icon {
+            color: #dc3545;
+            font-size: 1.2em;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+
+        [data-theme="dark"] .error-icon {
+            color: #ff6b6b;
+        }
+
+        /* Animación de shake para errores */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .message.error-message.shake {
+            animation: shake 0.4s ease-in-out;
+        }
+
+        /* Responsive para móviles */
+        @media (max-width: 767px) {
+            .retry-button {
+                width: 100%;
+                justify-content: center;
+                margin-top: 10px;
+                padding: 12px 20px;
+                font-size: 0.95rem;
+            }
+        }
+        
+        .typing-indicator {
+            display: none;
+            padding: 12px 20px;
+            align-items: center;
+            justify-content: flex-start;
+            height: 24px;
+            margin: 5px 0 20px 20px;
+            background-color: var(--bot-message-bg-light);
+            border-radius: 12px;
+            width: fit-content;
+            box-shadow: var(--message-shadow);
+            border: 1px solid var(--bot-message-border-light);
+        }
+        .typing-indicator span {
+            background-color: var(--muted-text-color-light);
+            border-radius: 50%;
+            display: inline-block;
+            animation: bounce 1.4s infinite ease-in-out both;
+            width: 8px;
+            height: 8px;
+            margin: 0 2px;
+        }
+        [data-theme="dark"] .typing-indicator span { background-color: var(--muted-text-color-dark); }
+        [data-theme="dark"] .typing-indicator {
+            background-color: var(--input-bg-dark);
+            border-color: var(--input-border-dark);
+        }
+        .typing-indicator span:nth-child(1) { animation-delay: -0.32s; }
+        .typing-indicator span:nth-child(2) { animation-delay: -0.16s; }
+        @keyframes bounce { 0%, 80%, 100% { transform: scale(0); } 40% { transform: scale(1.0); } }
+
+        .chat-input-area {
+            padding: 10px 15px;
+            background-color: var(--input-bg-light); /* Fondo diferenciado */
+            border-top: 1px solid var(--header-border-light);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: background-color var(--transition-speed) ease, border-color var(--transition-speed) ease;
+        }
+        [data-theme="dark"] .chat-input-area {
+            background-color: var(--input-bg-dark);
+            border-top: 1px solid var(--header-border-dark);
+        }
+        #chat-input {
+            flex-grow: 1; padding: 10px 15px; border-radius: 18px;
+            border: 1px solid var(--input-border-light);
+            background-color: var(--input-bg-light);
+            color: var(--text-color-light);
+            font-size: 1rem; outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color var(--transition-speed) ease, color var(--transition-speed) ease;
+        }
+        [data-theme="dark"] #chat-input {
+            border: 1px solid var(--input-border-dark);
+            background-color: var(--input-bg-dark);
+            color: var(--text-color-dark);
+        }
+        #chat-input:focus {
+            border-color: var(--input-focus-border-light);
+            box-shadow: 0 0 0 0.2rem rgba(var(--primary-color-light), 0.25); /* Usando primary-color-light para el shadow */
+        }
+        [data-theme="dark"] #chat-input:focus {
+            border-color: var(--input-focus-border-dark);
+            box-shadow: 0 0 0 0.2rem rgba(var(--primary-color-dark), 0.25); /* Usando primary-color-dark para el shadow */
+        }
+        #chat-input::placeholder { color: var(--muted-text-color-light); opacity: 0.8; }
+        [data-theme="dark"] #chat-input::placeholder { color: var(--muted-text-color-dark); }
+
+        #send-button {
+            background-color: var(--primary-color-light);
+            color: var(--primary-fg-color-light);
+            border: none; border-radius: 50%;
+            width: 40px; height: 40px; font-size: 1.1rem;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; transition: background-color 0.2s ease, transform 0.1s ease;
+            flex-shrink: 0;
+        }
+        [data-theme="dark"] #send-button {
+            background-color: var(--primary-color-dark);
+            color: var(--primary-fg-color-dark);
+        }
+        #send-button:hover { transform: scale(1.05); }
+        #send-button:disabled { background-color: var(--muted-text-color-light) !important; cursor: not-allowed; transform: scale(1); }
+        [data-theme="dark"] #send-button:disabled { background-color: var(--muted-text-color-dark) !important; }
+
+        /* Mic button styles */
+        #mic-button {
+            background-color: transparent;
+            color: var(--muted-text-color-light);
+            border: 1px solid var(--input-border-light);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+            position: relative;
+            overflow: hidden;
+        }
+        #mic-button:hover {
+            border-color: var(--primary-color-light);
+            color: var(--primary-color-light);
+            transform: scale(1.05);
+        }
+        [data-theme="dark"] #mic-button {
+            color: var(--muted-text-color-dark);
+            border-color: var(--input-border-dark);
+        }
+        [data-theme="dark"] #mic-button:hover {
+            border-color: var(--primary-color-dark);
+            color: var(--primary-color-dark);
+        }
+        #mic-button.recording {
+            background-color: #dc3545; /* rojo */
+            color: #fff;
+            border-color: #dc3545;
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(220,53,69, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(220,53,69, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(220,53,69, 0); }
+        }
+
+        #scroll-to-bottom-button {
+            position: absolute;
+            bottom: 75px; /* Misma altura que el botón de nuevo chat */
+            right: 20px; /* Alineado a la derecha */
+            z-index: 10;
+
+            background-color: var(--input-bg-light);
+            color: var(--muted-text-color-light);
+            border: 1px solid var(--input-border-light);
+            border-radius: 50%;
+            width: 38px;
+            height: 38px;
+            font-size: 0.9rem;
+            
+            display: flex; /* Cambiado para que funcione la animación */
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+            
+            opacity: 0;
+            transform: translateY(10px);
+            pointer-events: none;
+            transition: background-color 0.2s ease, color 0.2s ease, opacity 0.3s ease, transform 0.3s ease, box-shadow 0.2s ease;
+        }
+
+        #scroll-to-bottom-button.visible {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+
+        #scroll-to-bottom-button:hover {
+            border-color: var(--primary-color-light);
+            color: var(--primary-color-light);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.08);
+        }
+
+        [data-theme="dark"] #scroll-to-bottom-button {
+            background-color: var(--input-bg-dark);
+            border-color: var(--input-border-dark);
+            color: var(--muted-text-color-dark);
+        }
+
+        [data-theme="dark"] #scroll-to-bottom-button:hover {
+            border-color: var(--primary-color-dark);
+            color: var(--primary-color-dark);
+        }
+
+        .footer {
+            text-align: center; padding: 10px 15px; font-size: 0.8rem;
+            color: var(--muted-text-color-light);
+            border-top: 1px solid var(--header-border-light);
+            background-color: var(--header-bg-light);
+            transition: color var(--transition-speed) ease, background-color var(--transition-speed) ease, border-color var(--transition-speed) ease;
+        }
+        [data-theme="dark"] .footer {
+            color: var(--muted-text-color-dark);
+            border-top: 1px solid var(--header-border-dark);
+            background-color: var(--header-bg-dark);
+        }
+        
+        /* Sidebar Styles */
+        #sidebar {
+            position: fixed;
+            top: 0;
+            left: -280px; /* Hidden by default */
+            width: 280px;
+            height: 100vh;
+            z-index: 1050;
+            background-color: var(--chat-bg-light);
+            border-right: 1px solid var(--header-border-light);
+            transition: left 0.3s ease-in-out;
+            color: var(--text-color-light);
+            padding: 1rem;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+        }
+
+        [data-theme="dark"] #sidebar {
+            background-color: var(--chat-bg-dark);
+            border-right: 1px solid var(--header-border-dark);
+            color: var(--text-color-dark);
+        }
+
+        #sidebar.open {
+            left: 0; /* Shown */
+            box-shadow: 0 0 40px rgba(0,0,0,0.15);
+        }
+
+        #sidebar .fs-4 { /* For "Sidebar" title */
+            color: var(--text-color-light);
+        }
+        [data-theme="dark"] #sidebar .fs-4 {
+            color: var(--text-color-dark);
+        }
+
+        #sidebar .nav-link {
+            color: var(--text-color-light);
+            padding: 0.5rem 1rem;
+            border-radius: .25rem;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+        [data-theme="dark"] #sidebar .nav-link {
+            color: var(--text-color-dark);
+        }
+        #sidebar .nav-link.active,
+        #sidebar .nav-pills .nav-link.active { /* Specificity for Bootstrap 5 */
+            background-color: var(--primary-color-light) !important;
+            color: var(--primary-fg-color-light) !important;
+        }
+        [data-theme="dark"] #sidebar .nav-link.active,
+        [data-theme="dark"] #sidebar .nav-pills .nav-link.active {
+            background-color: var(--primary-color-dark) !important;
+            color: var(--primary-fg-color-dark) !important;
+        }
+        #sidebar .nav-link:not(.active):hover {
+            background-color: var(--input-bg-light);
+        }
+        [data-theme="dark"] #sidebar .nav-link:not(.active):hover {
+            background-color: var(--input-bg-dark);
+        }
+        #sidebar hr {
+            border-top: 1px solid var(--header-border-light); /* Bootstrap uses border-top for hr */
+            opacity: 0.25;
+            margin: 0.5rem 0; /* Reducido para menor espaciado vertical */
+        }
+        [data-theme="dark"] #sidebar hr {
+            border-top: 1px solid var(--header-border-dark);
+        }
+
+        /* Sidebar Dropdown */
+        #sidebar .dropdown-toggle {
+             color: var(--text-color-light);
+             font-weight: 500;
+        }
+        [data-theme="dark"] #sidebar .dropdown-toggle {
+            color: var(--text-color-dark);
+        }
+        #sidebar .dropdown-menu {
+            background-color: var(--chat-bg-light);
+            border: 1px solid var(--header-border-light);
+            padding: 0.5rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        [data-theme="dark"] #sidebar .dropdown-menu {
+            background-color: #3a3b3c; /* Un fondo ligeramente distinto */
+            border: 1px solid var(--header-border-dark);
+        }
+        #sidebar .dropdown-item {
+            color: var(--text-color-light);
+            padding: 0.5rem 0.75rem;
+            border-radius: 6px; /* Bordes más suaves */
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+        [data-theme="dark"] #sidebar .dropdown-item {
+            color: var(--text-color-dark);
+        }
+        #sidebar .dropdown-item:hover, #sidebar .dropdown-item:focus {
+            background-color: var(--input-bg-light);
+            color: var(--text-color-light);
+        }
+        [data-theme="dark"] #sidebar .dropdown-item:hover, [data-theme="dark"] #sidebar .dropdown-item:focus {
+            background-color: rgba(255, 255, 255, 0.1); /* Hover más sutil */
+            color: var(--text-color-dark);
+        }
+        #sidebar .dropdown-divider {
+            border-top: 1px solid var(--header-border-light);
+            opacity: 0.25;
+            margin: 0.4rem 0;
+        }
+        [data-theme="dark"] #sidebar .dropdown-divider {
+            border-top: 1px solid var(--header-border-dark);
+        }
+
+        /* Sidebar Toggle Button in Header */
+        #sidebarToggle {
+            color: var(--header-fg-light);
+            font-size: 1.1rem;
+            padding: 5px;
+            opacity: 0.8;
+            transition: opacity var(--transition-speed) ease, color var(--transition-speed) ease;
+            background: none;
+            border: none;
+            line-height: 1;
+        }
+        [data-theme="dark"] #sidebarToggle {
+            color: var(--header-fg-dark);
+        }
+        #sidebarToggle:hover {
+            opacity: 1;
+        }
+
+        /* Overlay for when sidebar is open */
+        .sidebar-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            z-index: 1040; /* Below sidebar, above content */
+            display: none;
+            opacity: 0;
+            transition: opacity 0.3s ease-in-out;
+        }
+        .sidebar-overlay.active {
+            display: block;
+            opacity: 1;
+        }
+
+        /* Adjustments for chat header title due to new sidebar toggle button */
+        .chat-header .title-text {
+            margin-left: 0 !important; /* Override previous rule to allow proper centering */
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            body { padding: 0; }
+            .chat-wrapper { padding: 0; min-height: 100vh; }
+            .chat-container {
+                border-radius: 0; width: 100%; height: 100vh; max-height: none; border: none; box-shadow: none;
+            }
+            .chat-header { padding: 10px 15px; }
+            .chat-header .title-text { margin-left: 25px; font-size: 1rem; }
+            .theme-toggle { font-size: 1rem; width: 25px;}
+            .chat-messages { padding: 10px; gap: 10px; }
+            .message-wrapper { max-width: 90%; }
+            .message { padding: 8px 12px; border-radius: 16px; }
+            .message-content p { font-size: 0.9rem; }
+            .message-meta { font-size: 0.7em; margin-top: 5px; padding: 0 8px;}
+            .chat-input-area { padding: 8px 10px; gap: 8px; }
+            #chat-input { padding: 9px 14px; font-size: 0.9rem; }
+            #send-button { width: 38px; height: 38px; font-size: 1rem; }
+            .typing-indicator { padding-left: 20px; height: 18px;}
+            .typing-indicator span { height: 7px; width: 7px;}
+            .main-footer { display: none; }
+        }
+
+        /* Estilos para la sección de FAQs */
+        .faq-section {
+            padding: 0.5rem 0;
+        }
+        
+        .sidebar-heading {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-color-light) !important;
+            font-weight: 500;
+            opacity: 0.85;
+        }
+        
+        .sidebar-title-container {
+            font-weight: 600;
+            font-size: 1.2rem;
+            padding: 0.25rem 0;
+            opacity: 0.95;
+            color: var(--text-color-light);
+        }
+
+        [data-theme="dark"] .sidebar-title-container {
+            color: var(--text-color-dark);
+        }
+
+        [data-theme="dark"] .sidebar-heading {
+            color: var(--text-color-dark) !important;
+        }
+        
+        .faq-list {
+            padding: 0.5rem 0;
+        }
+        
+        .faq-item {
+            margin-bottom: 0.5rem;
+        }
+        
+        .faq-question {
+            width: 100%;
+            text-align: left;
+            padding: 0.5rem 1rem;
+            background: none;
+            border: none;
+            color: var(--text-color-light);
+            font-size: 0.9rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+        
+        [data-theme="dark"] .faq-question {
+            color: var(--text-color-dark);
+        }
+        
+        .faq-question:hover {
+            background-color: var(--input-bg-light);
+            color: var(--primary-color-light);
+        }
+        
+        .faq-question:focus-visible {
+            outline: none;
+            box-shadow: 0 0 0 2px var(--input-focus-border-light);
+            border-radius: .25rem;
+        }
+
+        [data-theme="dark"] .faq-question:hover {
+            background-color: var(--input-bg-dark);
+            color: var(--text-color-dark);
+        }
+        
+        .faq-question i {
+            transition: transform 0.3s ease;
+        }
+        
+        .faq-question[aria-expanded="true"] {
+            color: var(--primary-color-light);
+            background-color: var(--input-bg-light);
+        }
+        
+        [data-theme="dark"] .faq-question[aria-expanded="true"] {
+            color: var(--primary-color-dark);
+            background-color: rgba(var(--primary-color-dark), 0.15);
+        }
+        
+        .faq-answer {
+            padding: 1rem;
+            background-color: var(--input-bg-light);
+            color: var(--text-color-light);
+            font-size: 0.9rem;
+            line-height: 1.5;
+            border-radius: 0.25rem;
+            margin: 0.5rem 1rem;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            max-width: 100%;
+        }
+        
+        .faq-answer a {
+            word-break: break-all;
+            display: inline-block;
+            max-width: 100%;
+        }
+        
+        [data-theme="dark"] .faq-answer {
+            background-color: var(--input-bg-dark);
+            color: var(--text-color-dark);
+        }
+
+        /* Estilos Unificados para Barras de Desplazamiento */
+        .faq-section::-webkit-scrollbar,
+        .chat-messages::-webkit-scrollbar {
+            width: 8px; /* Ligeramente más ancha para mejor usabilidad */
+        }
+
+        .faq-section::-webkit-scrollbar-track,
+        .chat-messages::-webkit-scrollbar-track {
+            background: transparent; /* El fondo es el del contenedor padre */
+        }
+
+        .faq-section::-webkit-scrollbar-thumb,
+        .chat-messages::-webkit-scrollbar-thumb {
+            background-color: var(--scrollbar-thumb-light);
+            border-radius: 4px;
+            border: 2px solid var(--chat-bg-light); /* Crea un pequeño borde alrededor */
+        }
+
+        [data-theme="dark"] .faq-section::-webkit-scrollbar-thumb,
+        [data-theme="dark"] .chat-messages::-webkit-scrollbar-thumb {
+            background-color: var(--scrollbar-thumb-dark);
+            border-color: var(--chat-bg-dark);
+        }
+
+        .faq-section::-webkit-scrollbar-thumb:hover,
+        .chat-messages::-webkit-scrollbar-thumb:hover {
+            background-color: var(--scrollbar-thumb-hover-light);
+        }
+
+        [data-theme="dark"] .faq-section::-webkit-scrollbar-thumb:hover,
+        [data-theme="dark"] .chat-messages::-webkit-scrollbar-thumb:hover {
+            background-color: var(--scrollbar-thumb-hover-dark);
+        }
+        /* Fin de Estilos de Scrollbar */
+
+        /* Estilos para las cajas de código */
+        .chat-message pre {
+            max-width: 100%;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            background-color: var(--input-bg-light);
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin: 0.5rem 0;
+        }
+
+        [data-theme="dark"] .chat-message pre {
+            background-color: var(--input-bg-dark);
+        }
+
+        .chat-message code {
+            font-family: var(--font-family-monospace);
+            font-size: 0.9em;
+            line-height: 1.4;
+        }
+
+        /* Ajustes para el contenedor de la sidebar */
+        #sidebar {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        .faq-section {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .user-section {
+            position: sticky;
+            bottom: 0;
+            background-color: var(--chat-bg-light);
+            border-top: 1px solid var(--header-border-light);
+            padding: 10px;
+            margin: 0 -1rem -1rem; /* Extiende el fondo al borde */
+        }
+
+        [data-theme="dark"] .user-section {
+            background-color: var(--chat-bg-dark);
+            border-top: 1px solid var(--header-border-dark);
+        }
+
+        .user-photo {
+            width: 42px; /* Reducido ligeramente para un mejor balance */
+            height: 42px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--header-border-light);
+            transition: transform 0.2s ease-in-out;
+            flex-shrink: 0; /* Evita que la imagen se deforme en el contenedor flex */
+        }
+
+        .user-photo:hover {
+            transform: scale(1.05);
+        }
+
+        [data-theme="dark"] .user-photo {
+            border-color: var(--header-border-dark);
+        }
+
+        [data-theme="dark"] .new-chat-button-container {
+            border-bottom: none;
+            background-color: var(--chat-bg-dark);
+        }
+
+        .new-chat-button-container {
+            position: absolute;
+            bottom: 75px; /* Altura aproximada del área de input + un margen */
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease, transform 0.3s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+            
+            /* Estilos de apariencia */
+            background-color: var(--input-bg-light);
+            border: 1px solid var(--input-border-light);
+            color: var(--muted-text-color-light);
+            padding: 5px 15px;
+            border-radius: 20px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .new-chat-button-container.visible {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+            pointer-events: auto;
+        }
+
+        #new-chat-button {
+            position: absolute;
+            bottom: 75px; /* Altura aproximada del área de input + un margen */
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease, transform 0.3s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+            
+            /* Estilos de apariencia */
+            background-color: var(--input-bg-light);
+            border: 1px solid var(--input-border-light);
+            color: var(--muted-text-color-light);
+            padding: 5px 15px;
+            border-radius: 20px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        #new-chat-button.visible {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+            pointer-events: auto;
+        }
+
+        #new-chat-button:hover {
+            border-color: var(--primary-color-light);
+            color: var(--primary-color-light);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.08);
+        }
+
+        [data-theme="dark"] #new-chat-button {
+            background-color: var(--input-bg-dark);
+            border-color: var(--input-border-dark);
+            color: var(--muted-text-color-dark);
+        }
+        
+        [data-theme="dark"] #new-chat-button:hover {
+            background-color: var(--primary-color-dark);
+            color: var(--primary-fg-color-dark);
+            border-color: var(--primary-color-dark);
+        }
+
+        @media (max-width: 767px) {
+            body {
+                padding: 0;
+                overflow: hidden; /* Evitar scroll del body */
+            }
+            .chat-wrapper {
+                padding: 0;
+                height: 100vh;
+            }
+            .chat-container {
+                width: 100%;
+                height: 100%;
+                max-height: 100vh;
+                border-radius: 0;
+                border: none;
+            }
+            #new-chat-button {
+                bottom: 85px; /* Más espacio en móviles */
+            }
+            #scroll-to-bottom-button {
+                bottom: 85px; /* Sincronizado con el botón de nuevo chat */
+            }
+            .chat-messages {
+                padding-bottom: 80px; /* Aumentado para dejar espacio al botón */
+            }
+        }
+
+        .initial-message-container {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            flex-grow: 1;
+            padding: 2rem;
+            color: var(--muted-text-color-light);
+            transition: color var(--transition-speed) ease;
+        }
+        [data-theme="dark"] .initial-message-container {
+            color: var(--muted-text-color-dark);
+        }
+        .initial-message-container .icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            opacity: 0.6;
+        }
+        .initial-message-container h2 {
+            font-size: 1.1rem;
+            font-weight: 500;
+            margin: 0 0 0.25rem 0;
+        }
+        .initial-message-container p {
+            font-size: 0.9rem;
+            margin: 0;
+        }
+
+        /* Custom Modal Styles */
+        .modal-content {
+            background-color: var(--chat-bg-light);
+            color: var(--text-color-light);
+            border: 1px solid var(--header-border-light);
+            border-radius: 12px;
+        }
+        [data-theme="dark"] .modal-content {
+            background-color: var(--chat-bg-dark);
+            color: var(--text-color-dark);
+            border: 1px solid var(--header-border-dark);
+        }
+        .modal-header {
+            border-bottom: 1px solid var(--header-border-light);
+        }
+        [data-theme="dark"] .modal-header {
+            border-bottom: 1px solid var(--header-border-dark);
+        }
+        .modal-footer {
+            border-top: 1px solid var(--header-border-light);
+        }
+        [data-theme="dark"] .modal-footer {
+            border-top: 1px solid var(--header-border-dark);
+        }
+        [data-theme="dark"] .btn-close {
+            filter: invert(1) grayscale(100%) brightness(200%);
+        }
+        .modal-footer .btn-secondary {
+            background-color: var(--input-bg-light);
+            border-color: var(--input-border-light);
+            color: var(--text-color-light);
+        }
+        [data-theme="dark"] .modal-footer .btn-secondary {
+            background-color: var(--input-bg-dark);
+            border-color: var(--input-border-dark);
+            color: var(--text-color-dark);
+        }
+        .modal-footer .btn-primary {
+            background-color: var(--primary-color-light);
+            border-color: var(--primary-color-light);
+        }
+        [data-theme="dark"] .modal-footer .btn-primary {
+            background-color: var(--primary-color-dark);
+            border-color: var(--primary-color-dark);
+        }
+
+        .main-footer {
+            position: fixed;
+            left: 0;
+            bottom: 0;
+            width: 100%;
+            z-index: 100;
+            background-color: var(--chat-bg-light);
+            border-top: 1px solid var(--header-border-light);
+            padding: 1rem;
+            font-size: 0.875rem;
+            text-align: center;
+            color: var(--muted-text-color-light);
+            transition: all var(--transition-speed) ease;
+        }
+
+        [data-theme="dark"] .main-footer {
+            background-color: var(--chat-bg-dark);
+            border-top-color: var(--header-border-dark);
+            color: var(--muted-text-color-dark);
+        }
+    </style>
+</head>
+<body>
+    <div id="sidebar" class="d-flex flex-column flex-shrink-0 p-3">
+        <div class="sidebar-title-container d-flex align-items-center justify-content-center w-100 mb-3">
+            <span>{{ customization.sidebar_title|default:"Menú Principal" }}</span>
+        </div>
+        <hr>
+        <div class="faq-section">
+            <h6 class="sidebar-heading d-flex justify-content-between align-items-center px-3 mt-4 mb-1">
+                <span>Preguntas Frecuentes</span>
+            </h6>
+            <div class="faq-list">
+                {% for faq in config.faqs_asociadas.all %}
+                    {% if faq.activa %}
+                        <div class="faq-item">
+                            <button class="faq-question" data-bs-toggle="collapse" data-bs-target="#faq-{{ faq.id }}" aria-expanded="false" aria-controls="faq-{{ faq.id }}">
+                                {{ faq.pregunta }}
+                                <i class="fas fa-chevron-down ms-2"></i>
+                            </button>
+                            <div class="collapse" id="faq-{{ faq.id }}">
+                                <div class="faq-answer">
+                                    {{ faq.respuesta|urlize|safe }}
+                                </div>
+                            </div>
+                        </div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+        <div class="user-section">
+            <div class="dropdown">
+                <a href="#" class="d-flex align-items-center text-decoration-none dropdown-toggle" id="dropdownUser2" data-bs-toggle="dropdown" aria-expanded="false">
+                    <img src="{% if user.is_authenticated and user.profile.photo %}{{ user.profile.photo.url }}{% else %}https://static.vecteezy.com/system/resources/thumbnails/009/292/244/small/default-avatar-icon-of-social-media-user-vector.jpg{% endif %}" alt="User" class="user-photo">
+                    <strong class="ms-2">{% if user.is_authenticated %}{{ user.get_full_name|default:user.username }}{% else %}Invitado{% endif %}</strong>
+                </a>
+                <ul class="dropdown-menu dropdown-menu-end text-small shadow" aria-labelledby="dropdownUser2">
+                    {% if user.is_authenticated %}
+                        {% if user.is_superuser %}
+                            <li><a class="dropdown-item" href="{% url 'admin:index' %}"><i class="fas fa-user-shield me-2 opacity-75"></i>Panel Admin</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                        {% endif %}
+                        <li><a class="dropdown-item" href="{% url 'app:logout' %}"><i class="fas fa-sign-out-alt me-2 opacity-75"></i>Cerrar Sesión</a></li>
+                    {% else %}
+                        <li><a class="dropdown-item" href="{% url 'app:login' %}"><i class="fas fa-sign-in-alt me-2 opacity-75"></i>Iniciar Sesión</a></li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </div>
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    <div class="chat-wrapper">
+        <div class="chat-container">
+            <div class="chat-header">
+                <button id="sidebarToggle" aria-label="Toggle sidebar" class="me-2">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <span class="title-text"><i class="fas fa-robot me-2"></i>{{ customization.chatbot_header_title|default:"Asistente IA" }}</span>
+                <button id="themeToggle" class="theme-toggle" aria-label="Toggle theme">
+                    <i class="fas fa-moon"></i>
+                </button>
+            </div>
+            <div class="chat-messages" id="chat-messages">
+                <!-- Mensajes se añadirán aquí -->
+            </div>
+            <div id="initial-message-container" class="initial-message-container">
+                <div class="icon"><i class="fas fa-comments"></i></div>
+                <h2>{{ customization.chatbot_initial_title|default:"Asistente de IA" }}</h2>
+                <p>{{ customization.chatbot_initial_subtitle|default:"Escribe un mensaje para empezar la conversación." }}</p>
+            </div>
+            <div class="typing-indicator" id="typing-indicator" style="display: none;">
+                <span></span><span></span><span></span>
+            </div>
+            <button id="new-chat-button">
+                <i class="fas fa-plus me-1"></i> {{ customization.chatbot_new_chat_button_text|default:"Nuevo Chat" }}
+            </button>
+            <div class="chat-input-area">
+                <input type="text" id="chat-input" class="form-control" placeholder="Escribe tu mensaje aquí...">
+                <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+                <button id="scroll-to-bottom-button" class="btn" title="Ir al último mensaje">
+                    <i class="fas fa-chevron-down"></i>
+                </button>
+                <!-- Botón de micrófono -->
+                <button id="mic-button" class="btn" title="Hablar">
+                    <i class="fas fa-microphone"></i>
+                </button>
+                <button id="send-button" class="btn">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+    <!-- Confirmation Modal -->
+    <div class="modal fade" id="confirmNewChatModal" tabindex="-1" aria-labelledby="confirmNewChatModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="confirmNewChatModalLabel">Confirmar Nuevo Chat</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            ¿Estás seguro de que quieres iniciar un nuevo chat? Se perderá la conversación actual.
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+            <button type="button" class="btn btn-primary" id="confirmNewChatBtn">Confirmar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {% if customization and customization.footer_text %}
+    <footer class="main-footer">
+        <div class="container">
+            <p class="mb-0">{{ customization.footer_text }}</p>
+        </div>
+    </footer>
+    {% endif %}
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js" integrity="sha384-geWF76RCwLtnZ8qwWowPQNguL3RmwHVBC9FhGdlKrxdiJJigb/j/68SIy3Te4Bkz" crossorigin="anonymous"></script>
+    <script>
+        // Inicializar tooltips
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+        var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl)
+        })
+
+        // Hacer que todos los enlaces se abran en una nueva pestaña
+        document.querySelectorAll('.faq-answer a').forEach(link => {
+            link.setAttribute('target', '_blank');
+            link.setAttribute('rel', 'noopener noreferrer');
+        });
+
+        const chatMessagesEl = document.getElementById('chat-messages');
+        const chatInputEl = document.getElementById('chat-input');
+        const sendButtonEl = document.getElementById('send-button');
+        const typingIndicatorEl = document.getElementById('typing-indicator');
+        const themeToggleEl = document.getElementById('themeToggle');
+        const newChatButtonEl = document.getElementById('new-chat-button');
+        const scrollToBottomButtonEl = document.getElementById('scroll-to-bottom-button');
+        const micButtonEl = document.getElementById('mic-button');
+
+        // --- Grabación de audio con MediaRecorder y transcripción con OpenAI ---
+        (function setupAudioRecording(){
+            let mediaRecorder;
+            let audioChunks = [];
+            let isRecording = false;
+
+            // Verificar si el navegador soporta MediaRecorder
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                if (micButtonEl) {
+                    micButtonEl.style.display = 'none';
+                    micButtonEl.title = 'Grabación no soportada';
+                }
+                return;
+            }
+
+            async function startRecording() {
+                try {
+                    // Solicitar acceso al micrófono
+                    const stream = await navigator.mediaDevices.getUserMedia({
+                        audio: {
+                            echoCancellation: true,
+                            noiseSuppression: true,
+                            sampleRate: 44100
+                        }
+                    });
+
+                    // Configurar MediaRecorder con opciones más compatibles
+                    let options = {
+                        mimeType: 'audio/webm;codecs=opus'
+                    };
+
+                    // Si no soporta webm, intentar otros formatos
+                    if (!MediaRecorder.isTypeSupported(options.mimeType)) {
+                        options = { mimeType: 'audio/mp4' };
+                        if (!MediaRecorder.isTypeSupported(options.mimeType)) {
+                            options = { mimeType: 'audio/wav' };
+                            if (!MediaRecorder.isTypeSupported(options.mimeType)) {
+                                options = {}; // Sin especificar tipo
+                            }
+                        }
+                    }
+
+                    console.log('[Audio] Configuración MediaRecorder:', options);
+
+                    // Configurar MediaRecorder
+                    mediaRecorder = new MediaRecorder(stream, options);
+
+                    audioChunks = [];
+
+                    mediaRecorder.ondataavailable = function(event) {
+                        audioChunks.push(event.data);
+                    };
+
+                    mediaRecorder.onstart = function() {
+                        isRecording = true;
+                        micButtonEl.classList.add('recording');
+                        micButtonEl.title = 'Grabando... pulsa para detener';
+                        const icon = micButtonEl.querySelector('i');
+                        if (icon) { icon.classList.remove('fa-microphone'); icon.classList.add('fa-microphone-slash'); }
+                        console.log('[Audio] Grabación iniciada');
+                    };
+
+                    mediaRecorder.onstop = async function() {
+                        isRecording = false;
+                        micButtonEl.classList.remove('recording');
+                        micButtonEl.title = 'Hablar';
+                        const icon = micButtonEl.querySelector('i');
+                        if (icon) { icon.classList.remove('fa-microphone-slash'); icon.classList.add('fa-microphone'); }
+
+                        // Detener todas las pistas de audio
+                        stream.getTracks().forEach(track => track.stop());
+
+                        console.log('[Audio] Grabación detenida, procesando...');
+
+                        // Crear blob con el audio grabado
+                        const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+
+                        // Crear FormData para enviar el archivo
+                        const formData = new FormData();
+                        formData.append('audio', audioBlob, 'recording.webm');
+
+                        try {
+                            // Enviar el audio al backend para transcripción
+                            console.log('[Audio] Enviando audio para transcripción...', {
+                                size: audioBlob.size,
+                                type: audioBlob.type
+                            });
+
+                            // Verificar que el token CSRF esté disponible
+                            const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]');
+                            if (!csrfToken) {
+                                throw new Error('Token CSRF no encontrado');
+                            }
+
+                            const response = await fetch('/transcribe_audio/', {
+                                method: 'POST',
+                                body: formData,
+                                headers: {
+                                    'X-CSRFToken': csrfToken.value
+                                }
+                            });
+
+                            console.log('[Audio] Respuesta del servidor:', {
+                                status: response.status,
+                                statusText: response.statusText,
+                                headers: Object.fromEntries(response.headers.entries())
+                            });
+
+                            if (!response.ok) {
+                                // Intentar obtener el mensaje de error del servidor
+                                let errorMessage = `Error HTTP ${response.status}: ${response.statusText}`;
+                                try {
+                                    const errorData = await response.json();
+                                    if (errorData.error) {
+                                        errorMessage = errorData.error;
+                                    }
+                                } catch (parseError) {
+                                    console.warn('[Audio] No se pudo parsear respuesta de error:', parseError);
+                                }
+                                throw new Error(errorMessage);
+                            }
+
+                            const data = await response.json();
+                            console.log('[Audio] Datos de transcripción recibidos:', data);
+
+                            if (data.error) {
+                                console.error('[Audio] Error de transcripción:', data.error);
+                                // Mostrar tooltip de error
+                                const originalTitle = micButtonEl.title;
+                                micButtonEl.title = 'Error al transcribir';
+                                setTimeout(() => { micButtonEl.title = originalTitle; }, 2000);
+                            } else {
+                                // Insertar el texto transcrito en el input
+                                const transcribedText = data.text || '';
+                                if (transcribedText.trim()) {
+                                    // Si ya hay texto, añadir un espacio antes
+                                    chatInputEl.value = (chatInputEl.value ? chatInputEl.value + ' ' : '') + transcribedText.trim();
+                                    chatInputEl.focus();
+                                    console.log('[Audio] Transcripción exitosa:', transcribedText);
+                                } else {
+                                    console.warn('[Audio] No se obtuvo texto de la transcripción');
+                                }
+                            }
+                        } catch (error) {
+                            console.error('[Audio] Error detallado:', error);
+                            // Mostrar tooltip de error
+                            const originalTitle = micButtonEl.title;
+                            if (error.message.includes('HTTP 403')) {
+                                micButtonEl.title = 'Error de permisos';
+                            } else if (error.message.includes('HTTP 500')) {
+                                micButtonEl.title = 'Error del servidor';
+                            } else if (error.message.includes('fetch')) {
+                                micButtonEl.title = 'Error de conexión';
+                            } else if (error.message.includes('CSRF')) {
+                                micButtonEl.title = 'Error de seguridad';
+                            } else {
+                                micButtonEl.title = 'Error al procesar';
+                            }
+                            setTimeout(() => { micButtonEl.title = originalTitle; }, 2000);
+                        }
+
+                        // Restaurar título después de 2 segundos
+                        setTimeout(() => {
+                            micButtonEl.title = 'Hablar';
+                        }, 2000);
+
+                        audioChunks = [];
+                    };
+
+                    mediaRecorder.start();
+                } catch (error) {
+                    console.error('[Audio] Error al acceder al micrófono:', error);
+                    if (micStatusEl) micStatusEl.textContent = 'Error de micrófono';
+                    // Limpiar estado después de 2 segundos
+                    setTimeout(() => {
+                        if (micStatusEl) micStatusEl.textContent = '';
+                    }, 2000);
+                }
+            }
+
+            function stopRecording() {
+                if (mediaRecorder && isRecording) {
+                    mediaRecorder.stop();
+                }
+            }
+
+            micButtonEl.addEventListener('click', function(){
+                if (!isRecording) {
+                    startRecording();
+                } else {
+                    stopRecording();
+                }
+            });
+        })();
+        const confirmModalEl = document.getElementById('confirmNewChatModal');
+        const confirmModal = new bootstrap.Modal(confirmModalEl);
+        const confirmNewChatBtn = document.getElementById('confirmNewChatBtn');
+        let messageHistoryForAPI = [];
+
+        // Sidebar JavaScript
+        const sidebarEl = document.getElementById('sidebar');
+        const sidebarToggleEl = document.getElementById('sidebarToggle');
+        const sidebarOverlayEl = document.getElementById('sidebarOverlay');
+        const bodyEl = document.body;
+
+        if (sidebarToggleEl && sidebarEl && sidebarOverlayEl) {
+            // Función para cerrar la sidebar
+            const closeSidebar = () => {
+                sidebarEl.classList.remove('open');
+                sidebarOverlayEl.classList.remove('active');
+            };
+
+            // Función para abrir la sidebar
+            const openSidebar = () => {
+                sidebarEl.classList.add('open');
+                sidebarOverlayEl.classList.add('active');
+            };
+
+            // Toggle sidebar al hacer clic en el botón
+            sidebarToggleEl.addEventListener('click', (event) => {
+                event.stopPropagation();
+                if (sidebarEl.classList.contains('open')) {
+                    closeSidebar();
+                } else {
+                    openSidebar();
+                }
+            });
+
+            // Cerrar sidebar al hacer clic en el overlay
+            sidebarOverlayEl.addEventListener('click', closeSidebar);
+
+            // Cerrar sidebar al hacer clic fuera
+            document.addEventListener('click', (event) => {
+                if (sidebarEl.classList.contains('open') && 
+                    !sidebarEl.contains(event.target) && 
+                    event.target !== sidebarToggleEl && 
+                    !sidebarToggleEl.contains(event.target)) {
+                    closeSidebar();
+                }
+            });
+
+            // Comportamiento de acordeón para las FAQs
+            const faqCollapseElements = document.querySelectorAll('.faq-item .collapse');
+            faqCollapseElements.forEach(collapseEl => {
+                collapseEl.addEventListener('show.bs.collapse', () => {
+                    faqCollapseElements.forEach(otherCollapseEl => {
+                        if (otherCollapseEl !== collapseEl) {
+                            const bsCollapseInstance = bootstrap.Collapse.getInstance(otherCollapseEl);
+                            if (bsCollapseInstance) {
+                                bsCollapseInstance.hide();
+                            }
+                        }
+                    });
+                });
+            });
+
+            // Prevenir que los clics en las respuestas cierren la sidebar
+            document.querySelectorAll('.faq-answer').forEach(answer => {
+                answer.addEventListener('click', (event) => {
+                    event.stopPropagation();
+                });
+            });
+        }
+
+        function formatTimestamp(dateStringOrDate) {
+            const date = typeof dateStringOrDate === 'string' ? new Date(dateStringOrDate) : dateStringOrDate;
+            if (isNaN(date.getTime())) return '';
+            return date.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }) + ' - ' +
+                   date.toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: '2-digit' });
+        }
+
+        async function handleCopyMessage(textToCopy, copyButton) {
+            const originalIconHTML = copyButton.innerHTML;
+            const originalTitle = copyButton.title;
+            try {
+                await navigator.clipboard.writeText(textToCopy);
+                copyButton.innerHTML = '<i class="fas fa-check"></i>';
+                copyButton.title = '¡Copiado!';
+            } catch (err) {
+                console.error('Error al copiar texto: ', err);
+                copyButton.innerHTML = '<i class="fas fa-times"></i>';
+                copyButton.title = 'Error al copiar';
+            }
+            setTimeout(() => {
+                copyButton.innerHTML = originalIconHTML;
+                copyButton.title = originalTitle;
+            }, 2000);
+        }
+
+        function startNewChat() {
+            confirmModal.show();
+        }
+
+        function executeNewChat() {
+            chatMessagesEl.innerHTML = '';
+            messageHistoryForAPI = [];
+            localStorage.removeItem(CHAT_MESSAGES_KEY);
+
+            const initialContainer = document.getElementById('initial-message-container');
+            if (initialContainer) {
+                initialContainer.style.display = 'flex';
+            }
+            confirmModal.hide();
+        }
+
+        function displayMessage(text, sender, messageId = null, timestampString = null, isError = false, retryable = false, lastUserMessage = null) {
+            const initialContainer = document.getElementById('initial-message-container');
+            if (initialContainer) {
+                initialContainer.style.display = 'none';
+            }
+            
+            const wasNearBottom = isNearBottom();
+
+            if (sender === 'bot') {
+                hideTyping();
+            }
+
+            const messageWrapper = document.createElement('div');
+            messageWrapper.classList.add('message-wrapper', sender === 'user' ? 'user-message-wrapper' : 'bot-message-wrapper');
+
+            const messageBubble = document.createElement('div');
+            messageBubble.classList.add('message', sender === 'user' ? 'user-message' : 'bot-message');
+            
+            // Agregar clases de error si aplica
+            if (isError && sender === 'bot') {
+                messageBubble.classList.add('error-message', 'shake');
+                // Remover la animación después de que termine
+                setTimeout(() => messageBubble.classList.remove('shake'), 400);
+            }
+            
+            const messageContent = document.createElement('div');
+            messageContent.classList.add('message-content');
+
+            const responseText = (text === null || typeof text === 'undefined') ? '' : String(text);
+            if (sender === 'bot') {
+                // Agregar ícono de error si es un mensaje de error
+                let formattedText = responseText;
+                if (isError) {
+                    formattedText = '<i class="fas fa-exclamation-triangle error-icon"></i>' + responseText;
+                }
+                messageContent.innerHTML = formatResponse(formattedText);
+            } else {
+                const p = document.createElement('p');
+                p.textContent = responseText;
+                messageContent.appendChild(p);
+            }
+            messageBubble.appendChild(messageContent);
+            
+            // Agregar botón de reintentar si es un error recuperable
+            if (isError && retryable && sender === 'bot' && lastUserMessage) {
+                const retryButton = document.createElement('button');
+                retryButton.classList.add('retry-button');
+                retryButton.innerHTML = '<i class="fas fa-redo-alt"></i><span>Reintentar</span>';
+                retryButton.onclick = function() {
+                    retryLastMessage(lastUserMessage, retryButton);
+                };
+                messageBubble.appendChild(retryButton);
+            }
+            
+            messageWrapper.appendChild(messageBubble);
+
+            const messageMeta = document.createElement('div');
+            messageMeta.classList.add('message-meta');
+
+            const timestampSpan = document.createElement('span');
+            timestampSpan.classList.add('timestamp');
+            timestampSpan.textContent = formatTimestamp(timestampString || new Date());
+            
+            messageMeta.appendChild(timestampSpan);
+
+            if (sender === 'bot' && messageId) {
+                const feedbackActions = document.createElement('div');
+                feedbackActions.classList.add('feedback-actions');
+
+                const copyButton = document.createElement('button');
+                copyButton.classList.add('feedback-btn', 'copy-btn');
+                copyButton.innerHTML = '<i class="far fa-copy"></i>';
+                copyButton.title = 'Copiar respuesta';
+                copyButton.onclick = () => handleCopyMessage(responseText, copyButton);
+
+                const likeButton = document.createElement('button');
+                likeButton.classList.add('feedback-btn', 'like-btn');
+                likeButton.innerHTML = '<i class="far fa-thumbs-up"></i>';
+                likeButton.title = 'Me gusta';
+                likeButton.onclick = () => handleFeedback(messageId, true, likeButton, dislikeButton);
+
+                const dislikeButton = document.createElement('button');
+                dislikeButton.classList.add('feedback-btn', 'dislike-btn');
+                dislikeButton.innerHTML = '<i class="far fa-thumbs-down"></i>';
+                dislikeButton.title = 'No me gusta';
+                dislikeButton.onclick = () => handleFeedback(messageId, false, likeButton, dislikeButton);
+                
+                feedbackActions.appendChild(copyButton);
+                feedbackActions.appendChild(likeButton);
+                feedbackActions.appendChild(dislikeButton);
+                messageMeta.appendChild(feedbackActions);
+            }
+            
+            messageWrapper.appendChild(messageMeta);
+            chatMessagesEl.appendChild(messageWrapper);
+
+            if (wasNearBottom) {
+                scrollToBottom();
+            }
+        }
+        
+        async function handleFeedback(messageId, feedbackType, likeBtn, dislikeBtn) {
+            console.log(`Feedback: messageId=${messageId}, type=${feedbackType}`);
+            if (likeBtn.disabled) return;
+            
+            const currentlySelectedLike = likeBtn.classList.contains('selected-like');
+            const currentlySelectedDislike = dislikeBtn.classList.contains('selected-dislike');
+            let finalFeedbackValue = feedbackType;
+
+            likeBtn.disabled = true;
+            dislikeBtn.disabled = true;
+
+            if (feedbackType === true) {
+                if (currentlySelectedLike) {
+                    likeBtn.classList.remove('selected-like');
+                    finalFeedbackValue = null; 
+                } else {
+                    likeBtn.classList.add('selected-like');
+                    dislikeBtn.classList.remove('selected-dislike');
+                }
+            } else {
+                if (currentlySelectedDislike) {
+                    dislikeBtn.classList.remove('selected-dislike');
+                    finalFeedbackValue = null;
+                } else {
+                    dislikeBtn.classList.add('selected-dislike');
+                    likeBtn.classList.remove('selected-like');
+                }
+            }
+            
+             if (finalFeedbackValue !== null || (feedbackType === true && currentlySelectedLike) || (feedbackType === false && currentlySelectedDislike) ){
+                try {
+                    const response = await fetch('/feedback/', { 
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRFToken': getCookie('csrftoken')
+                        },
+                        body: JSON.stringify({ message_id: messageId, feedback: finalFeedbackValue })
+                    });
+                    if (!response.ok) {
+                        console.error('Error al enviar feedback al servidor');
+                    }
+                } catch (error) {
+                    console.error('Error en la solicitud de feedback:', error);
+                }
+            }
+            likeBtn.disabled = false;
+            dislikeBtn.disabled = false;
+        }
+
+        newChatButtonEl.addEventListener('click', startNewChat);
+        confirmNewChatBtn.addEventListener('click', executeNewChat);
+
+        function formatResponse(text) {
+            if (text === null || typeof text === 'undefined') return '<p></p>';
+            if (typeof text !== 'string') text = String(text);
+            if (text.trim() === '') return '<p></p>';
+
+            let html = text;
+            const codeBlocks = [];
+            html = html.replace(/```(\w*)\n?([\s\S]+?)```/g, function(match, lang, codeContent) {
+                const escapedCode = codeContent.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                const langClass = lang ? ` class="language-${lang}"` : '';
+                codeBlocks.push(`<pre><code${langClass}>${escapedCode.trim()}</code></pre>`);
+                return `__CODEBLOCK_${codeBlocks.length - 1}__`;
+            });
+            html = html.replace(/<\|file_separator\|>/g, '\n---\n');
+            const segments = html.split(/(__CODEBLOCK_\d+__)/g);
+            for (let i = 0; i < segments.length; i++) {
+                if (segments[i].startsWith('__CODEBLOCK_')) continue;
+                let segment = segments[i];
+                segment = segment.replace(/^###\s+(.*$)/gim, '<h3>$1</h3>');
+                segment = segment.replace(/^##\s+(.*$)/gim, '<h2>$1</h2>');
+                segment = segment.replace(/^#\s+(.*$)/gim, '<h1>$1</h1>');
+                segment = segment.replace(/^\s*(?:---|\*\*\*|_|_|_)\s*$/gm, '<hr>');
+                segment = segment.replace(/\*\*\*([^*]+)\*\*\*/g, '<strong><em>$1</em></strong>');
+                segment = segment.replace(/___([^_]+)___/g, '<strong><em>$1</em></strong>');
+                segment = segment.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+                segment = segment.replace(/__([^_]+)__/g, '<strong>$1</strong>');
+                segment = segment.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+                segment = segment.replace(/_([^_]+)_/g, '<em>$1</em>');
+                segment = segment.replace(/`([^`]+)`/g, (m, code) => `<code>${code.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</code>`);
+                segment = segment.replace(/\[([^\]]+)\]\(([^\)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+                segments[i] = segment;
+            }
+            html = segments.join('');
+            
+            const finalOutputLines = [];
+            let inList = false;
+            let currentListType = '';
+            let currentParagraphLines = [];
+            let liOpen = false; // True if an <li> tag is open and expecting more content or a </li>
+
+            function flushParagraph() {
+                if (currentParagraphLines.length > 0) {
+                    const paragraphContent = currentParagraphLines.filter(l => l.trim() !== '').join('<br>');
+                    if (paragraphContent.trim() !== '') finalOutputLines.push(`<p>${paragraphContent}</p>`);
+                    currentParagraphLines = [];
+                }
+            }
+            function closeOpenLi() {
+                if (liOpen) {
+                    finalOutputLines.push('</li>');
+                    liOpen = false;
+                }
+            }
+
+            function closeList() {
+                closeOpenLi(); // Ensure any open <li> is closed before closing the list
+                if (inList) {
+                    finalOutputLines.push(`</${currentListType}>`);
+                    inList = false;
+                    currentListType = '';
+                }
+            }
+
+            html.split('\n').forEach(line => {
+                if (line.match(/^<(h[1-3]|hr|ul|ol|li|p|pre)/i) || line.match(/^__CODEBLOCK_\d+__$/)) {
+                    closeOpenLi(); flushParagraph(); closeList();
+                    finalOutputLines.push(line);
+                    return;
+                }
+
+                const olItemMatch = line.match(/^\s*(\d+\.)\s+(.*)/);
+                const ulItemMatch = line.match(/^\s*([-*+])\s+(.*)/);
+                let itemContent = null; let detectedListType = '';
+
+                if (olItemMatch) { itemContent = olItemMatch[2]; detectedListType = 'ol'; }
+                else if (ulItemMatch) { itemContent = ulItemMatch[2]; detectedListType = 'ul'; }
+
+                if (itemContent !== null) { // Current line IS a list item marker
+                    flushParagraph(); // Flush any paragraph first.
+
+                    if (!inList || currentListType !== detectedListType) {
+                        closeList(); // This will call closeOpenLi() then close the </ol> or </ul>
+                        finalOutputLines.push(`<${detectedListType}>`);
+                        inList = true; currentListType = detectedListType;
+                    } else {
+                        // We are in the same list type, so just close the previous <li> if it was open.
+                        closeOpenLi();
+                    }
+                    
+                    finalOutputLines.push(`  <li>${itemContent.trim()}`); // Start <li>, add first line of content
+                    liOpen = true;
+
+                } else { // Current line is NOT a list item marker
+                    if (liOpen && line.trim() !== '') {
+                        // We are inside an open <li>, and this line is more content for it
+                        finalOutputLines.push(`<br>${line.trim()}`);
+                    } else { // Line is empty OR liNotOpen OR (liOpen AND line is empty)
+                        closeOpenLi(); // Important: if li was open and line is empty, this closes the li.
+
+                        if (line.trim() !== '') { // If line has content (and we are not in an liOpen state for it)
+                            flushParagraph(); 
+                            closeList(); // Close any list as we are starting a non-list paragraph
+                            currentParagraphLines.push(line);
+                        } else { // Line is empty
+                            flushParagraph(); // Empty line flushes paragraph. List remains open if it was.
+                        }
+                    }
+                }
+            });
+
+            // After loop
+            closeOpenLi(); // Finalize any remaining open <li>
+            flushParagraph();
+            closeList(); // Finalize any remaining open list
+            html = finalOutputLines.join('\n');
+            html = html.replace(/__CODEBLOCK_(\d+)__/g, (match, index) => codeBlocks[parseInt(index, 10)]);
+            html = html.replace(/<p>\s*(<br\s*\/?>)?\s*<\/p>/gim, '');
+            return html.trim() === '' ? '<p></p>' : html.trim();
+        }
+
+        function showTyping() { typingIndicatorEl.style.display = 'flex'; scrollToBottom(); }
+        function hideTyping() { typingIndicatorEl.style.display = 'none'; }
+        
+        let isUserScrolledUp = false;
+        chatMessagesEl.addEventListener('scroll', () => {
+            const threshold = 50;
+            isUserScrolledUp = chatMessagesEl.scrollTop + chatMessagesEl.clientHeight < chatMessagesEl.scrollHeight - threshold;
+            checkScrollAndToggleNewChatButton(); // Añadido aquí para que se ejecute en cada scroll
+        });
+
+        function scrollToBottom() {
+            if (!isUserScrolledUp) {
+                chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
+            }
+        }
+        function isNearBottom() {
+            const threshold = 100; 
+            return chatMessagesEl.scrollTop + chatMessagesEl.clientHeight >= chatMessagesEl.scrollHeight - threshold;
+        }
+
+        const CHAT_MESSAGES_KEY = 'chatMessages';
+
+        function getChatMessages() {
+            const messagesJSON = localStorage.getItem(CHAT_MESSAGES_KEY);
+            if (messagesJSON) {
+                try {
+                    return JSON.parse(messagesJSON);
+                } catch (e) {
+                    console.error("Error parsing chat messages from localStorage:", e);
+                    localStorage.removeItem(CHAT_MESSAGES_KEY); // Clear corrupted data
+                    return [];
+                }
+            }
+            return [];
+        }
+
+        function saveChatMessage(message) {
+            if (!message.text || message.text.trim() === "") {
+                return;
+            }
+            const messages = getChatMessages();
+            messages.push(message);
+            localStorage.setItem(CHAT_MESSAGES_KEY, JSON.stringify(messages));
+        }
+
+        function loadAndDisplayMessages() {
+            const messages = getChatMessages();
+            if (messages.length > 0) {
+                const initialContainer = document.getElementById('initial-message-container');
+                if (initialContainer) {
+                    initialContainer.style.display = 'none';
+                }
+                messages.forEach(msg => {
+                    displayMessage(msg.text, msg.sender, msg.id !== undefined ? msg.id : null, msg.timestamp);
+                });
+                if (chatMessagesEl) {
+                     setTimeout(() => { // Ensure DOM has updated
+                        chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
+                    }, 0);
+                }
+            }
+        }
+
+        // Función para reintentar el último mensaje
+        async function retryLastMessage(lastMessage, retryButton) {
+            if (!lastMessage) return;
+            
+            // Deshabilitar el botón y mostrar estado de carga
+            retryButton.disabled = true;
+            retryButton.classList.add('loading');
+            retryButton.innerHTML = '<i class="fas fa-circle-notch"></i><span>Reintentando...</span>';
+            
+            showTyping();
+            chatInputEl.disabled = true;
+            sendButtonEl.disabled = true;
+            
+            try {
+                const response = await fetch('/', { 
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCookie('csrftoken') 
+                    },
+                    body: JSON.stringify({ message: lastMessage, history: messageHistoryForAPI.slice(0, -1) }) 
+                });
+                
+                if (!response.ok) {
+                    hideTyping();
+                    const errorData = await response.json().catch(() => ({ 
+                        response: 'Error de servidor desconocido.', 
+                        retryable: true 
+                    }));
+                    const errorTimestamp = new Date().toISOString();
+                    const isError = errorData.is_error !== undefined ? errorData.is_error : true;
+                    const retryable = errorData.retryable !== undefined ? errorData.retryable : true;
+                    
+                    saveChatMessage({ 
+                        text: errorData.response || 'Error de conexión.', 
+                        sender: 'bot', 
+                        id: null, 
+                        timestamp: errorTimestamp 
+                    });
+                    displayMessage(
+                        errorData.response || 'Error de conexión.', 
+                        'bot', 
+                        null, 
+                        errorTimestamp,
+                        isError,
+                        retryable,
+                        lastMessage
+                    );
+                } else {
+                    const data = await response.json();
+                    const isError = data.is_error || false;
+                    const retryable = data.retryable || false;
+                    
+                    if (data.error) {
+                        const errorTimestamp = new Date().toISOString();
+                        saveChatMessage({ text: data.error, sender: 'bot', id: null, timestamp: errorTimestamp });
+                        displayMessage(data.error, 'bot', null, errorTimestamp, true, retryable, lastMessage); 
+                    } else {
+                        messageHistoryForAPI.push({ role: "assistant", content: data.response });
+                        const maxHistory = 10;
+                        if (messageHistoryForAPI.length > maxHistory) { 
+                           messageHistoryForAPI = messageHistoryForAPI.slice(-maxHistory);
+                        }
+                        saveChatMessage({ 
+                            text: data.response, 
+                            sender: 'bot', 
+                            id: data.bot_message_id, 
+                            timestamp: data.bot_message_timestamp 
+                        });
+                        displayMessage(
+                            data.response, 
+                            'bot', 
+                            data.bot_message_id, 
+                            data.bot_message_timestamp,
+                            isError,
+                            retryable,
+                            isError ? lastMessage : null
+                        ); 
+                    }
+                }
+            } catch (error) {
+                hideTyping();
+                const networkErrorTimestamp = new Date().toISOString();
+                const errorMsg = 'Error de red o respuesta no válida. Por favor, verifica tu conexión e intenta de nuevo.';
+                saveChatMessage({ text: errorMsg, sender: 'bot', id: null, timestamp: networkErrorTimestamp });
+                displayMessage(errorMsg, 'bot', null, networkErrorTimestamp, true, true, lastMessage);
+                console.error('Error en fetch:', error);
+            } finally {
+                chatInputEl.disabled = false;
+                sendButtonEl.disabled = false;
+                if (!document.hidden) { 
+                    chatInputEl.focus();
+                }
+                checkScrollAndToggleNewChatButton();
+            }
+        }
+
+        async function handleSendMessage() {
+            const messageText = chatInputEl.value.trim();
+            if (messageText === '') return;
+
+            // Ocultar el botón al enviar un nuevo mensaje
+            newChatButtonEl.classList.remove('visible');
+
+            showTyping();
+            chatInputEl.disabled = true;
+            sendButtonEl.disabled = true;
+
+            const userTimestamp = new Date().toISOString();
+            saveChatMessage({ text: messageText, sender: 'user', id: null, timestamp: userTimestamp });
+            displayMessage(messageText, 'user', null, userTimestamp);
+            chatInputEl.value = '';
+
+            messageHistoryForAPI.push({ role: "user", content: messageText });
+            const maxHistory = 10;
+            if (messageHistoryForAPI.length > maxHistory) {
+                messageHistoryForAPI = messageHistoryForAPI.slice(-maxHistory);
+            }
+            
+            try {
+                const response = await fetch('/', { 
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCookie('csrftoken') 
+                    },
+                    body: JSON.stringify({ message: messageText, history: messageHistoryForAPI.slice(0, -1) }) 
+                });
+                
+                if (!response.ok) {
+                    hideTyping();
+                    const errorData = await response.json().catch(() => ({ 
+                        response: 'Error de servidor desconocido.', 
+                        retryable: true 
+                    }));
+                    const errorTimestamp = new Date().toISOString();
+                    const isError = errorData.is_error !== undefined ? errorData.is_error : true;
+                    const retryable = errorData.retryable !== undefined ? errorData.retryable : true;
+                    
+                    saveChatMessage({ 
+                        text: errorData.response || 'Error de conexión.', 
+                        sender: 'bot', 
+                        id: null, 
+                        timestamp: errorTimestamp 
+                    });
+                    displayMessage(
+                        errorData.response || 'Error de conexión.', 
+                        'bot', 
+                        null, 
+                        errorTimestamp,
+                        isError,
+                        retryable,
+                        messageText
+                    );
+                } else {
+                    const data = await response.json();
+                    const isError = data.is_error || false;
+                    const retryable = data.retryable || false;
+                    
+                    if (data.error) {
+                        const errorTimestamp = new Date().toISOString();
+                        saveChatMessage({ text: data.error, sender: 'bot', id: null, timestamp: errorTimestamp });
+                        displayMessage(data.error, 'bot', null, errorTimestamp, true, retryable, messageText); 
+                    } else {
+                        messageHistoryForAPI.push({ role: "assistant", content: data.response });
+                        if (messageHistoryForAPI.length > maxHistory) { 
+                           messageHistoryForAPI = messageHistoryForAPI.slice(-maxHistory);
+                        }
+                        // data.bot_message_timestamp is provided by server, use it
+                        saveChatMessage({ 
+                            text: data.response, 
+                            sender: 'bot', 
+                            id: data.bot_message_id, 
+                            timestamp: data.bot_message_timestamp 
+                        });
+                        displayMessage(
+                            data.response, 
+                            'bot', 
+                            data.bot_message_id, 
+                            data.bot_message_timestamp,
+                            isError,
+                            retryable,
+                            isError ? messageText : null
+                        ); 
+                    }
+                }
+            } catch (error) {
+                hideTyping();
+                const networkErrorTimestamp = new Date().toISOString();
+                const errorMsg = 'Error de red o respuesta no válida. Por favor, verifica tu conexión e intenta de nuevo.';
+                saveChatMessage({ text: errorMsg, sender: 'bot', id: null, timestamp: networkErrorTimestamp });
+                displayMessage(errorMsg, 'bot', null, networkErrorTimestamp, true, true, messageText);
+                console.error('Error en fetch:', error);
+            } finally {
+                chatInputEl.disabled = false;
+                sendButtonEl.disabled = false;
+                if (!document.hidden) { 
+                    chatInputEl.focus();
+                }
+                // Volver a comprobar la visibilidad del botón después de recibir la respuesta
+                checkScrollAndToggleNewChatButton();
+            }
+        }
+
+        sendButtonEl.addEventListener('click', handleSendMessage);
+        chatInputEl.addEventListener('keypress', (e) => { 
+            if (e.key === 'Enter' && !e.shiftKey) { 
+                e.preventDefault(); 
+                handleSendMessage(); 
+            }
+        });
+
+        themeToggleEl.addEventListener('click', () => {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            themeToggleEl.innerHTML = newTheme === 'dark' ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedTheme = localStorage.getItem('theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            themeToggleEl.innerHTML = savedTheme === 'dark' ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
+            
+            hideTyping(); 
+            chatInputEl.focus();
+            loadAndDisplayMessages(); // Load and display messages from localStorage
+            // Comprobación inicial al cargar la página
+            checkScrollAndToggleNewChatButton();
+            // Listener para mostrar/ocultar el botón de nuevo chat al hacer scroll
+            chatMessagesEl.addEventListener('scroll', checkScrollAndToggleNewChatButton);
+        });
+
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+
+        // --- Lógica para mostrar/ocultar el botón "Nuevo Chat" ---
+        function checkScrollAndToggleNewChatButton() {
+            if (chatInputEl.disabled) {
+                newChatButtonEl.classList.remove('visible');
+                return;
+            }
+            if (isNearBottom()) {
+                newChatButtonEl.classList.add('visible');
+            } else {
+                newChatButtonEl.classList.remove('visible');
+            }
+        }
+        // --- Fin de la lógica ---
+
+        // --- Lógica para el botón de scroll hacia abajo ---
+        if (scrollToBottomButtonEl) {
+            chatMessagesEl.addEventListener('scroll', () => {
+                // Es visible si el usuario ha scrolleado hacia arriba más de 300px
+                const isNearBottom = chatMessagesEl.scrollHeight - chatMessagesEl.scrollTop - chatMessagesEl.clientHeight < 300;
+                if (!isNearBottom && !scrollToBottomButtonEl.classList.contains('visible')) {
+                    scrollToBottomButtonEl.classList.add('visible');
+                } else if (isNearBottom && scrollToBottomButtonEl.classList.contains('visible')) {
+                    scrollToBottomButtonEl.classList.remove('visible');
+                }
+            });
+
+            scrollToBottomButtonEl.addEventListener('click', () => {
+                chatMessagesEl.scrollTo({
+                    top: chatMessagesEl.scrollHeight,
+                    behavior: 'smooth'
+                });
+            });
+        }
+
+    </script>
+</body>
+</html>

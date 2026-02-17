@@ -1,0 +1,44 @@
+#changelist-filter {
+    display: none !important;
+}
+
+/* --- LOGO THEME SWITCHING --- */
+
+/* By default, show the light logo and hide the dark one */
+.logo-dark { display: none; }
+.logo-light { display: inline-block; }
+
+/* When the OS is in dark mode, swap the logos */
+@media (prefers-color-scheme: dark) {
+    .logo-light { display: none; }
+    .logo-dark { display: inline-block; }
+}
+
+/* When Django's theme is explicitly set to dark, swap the logos (overrides OS) */
+body.theme-dark .logo-light { display: none; }
+body.theme-dark .logo-dark { display: inline-block; }
+
+/* When Django's theme is explicitly set to light, swap the logos (overrides OS) */
+body.theme-light .logo-dark { display: none; }
+body.theme-light .logo-light { display: inline-block; }
+
+
+/* --- ADMIN FORM LAYOUT FIXES --- */
+
+/* 1. Fix checkbox vertical alignment */
+.form-row.field-allow_indexing .checkbox-row {
+    padding-top: 0;
+    height: 30px; /* Match standard input field height */
+    display: flex;
+    align-items: center;
+}
+
+/* 2. Fix file input field line break */
+/* This prevents the input widget from wrapping to a new line */
+.form-row.field-favicon > div,
+.form-row.field-logo_light > div,
+.form-row.field-logo_dark > div {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+} 

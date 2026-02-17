@@ -1,0 +1,340 @@
+{% extends "admin/base_site.html" %}
+{% load static i18n %}
+
+{% block extrastyle %}{{ block.super }}
+<link rel="stylesheet" type="text/css" href="{% static "admin/css/forms.css" %}" />
+<style>
+    .chat-container {
+        width: 100%;
+        max-width: 800px;
+        margin: 20px auto;
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        overflow: hidden;
+        background-color: var(--module-bg);
+        color: var(--body-fg);
+        display: flex;
+        flex-direction: column;
+    }
+    .chat-header {
+        background-color: var(--primary);
+        color: var(--header-link-color); /* Color de texto sobre fondo primario del admin */
+        padding: 12px 15px;
+        text-align: center;
+        font-size: 1.15em;
+        font-weight: bold;
+        border-bottom: 1px solid var(--border-color);
+    }
+    .chat-messages {
+        flex-grow: 1;
+        overflow-y: auto;
+        padding: 20px;
+        background-color: var(--body-bg);
+        display: flex;
+        flex-direction: column;
+        gap: 12px; /* Espacio entre mensajes */
+    }
+    .message {
+        padding: 10px 15px;
+        border-radius: 18px; /* Burbujas más redondeadas */
+        line-height: 1.45;
+        max-width: 78%;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.08); /* Sombra sutil */
+        word-wrap: break-word;
+        position: relative;
+    }
+    .user-message {
+        background-color: var(--button-bg); /* Color de botones del admin */
+        color: var(--button-fg);
+        align-self: flex-end; /* Alinea a la derecha */
+        margin-left: auto;
+        border-bottom-right-radius: 6px; /* Simula una "cola" */
+    }
+    .bot-message {
+        background-color: var(--module-bg); /* Color de módulos del admin */
+        color: var(--body-fg);
+        border: 1px solid var(--border-color);
+        align-self: flex-start; /* Alinea a la izquierda */
+        margin-right: auto;
+        border-bottom-left-radius: 6px; /* Simula una "cola" */
+    }
+    .message p {
+        margin: 0 0 4px 0; /* Pequeño espacio antes de los metadatos */
+    }
+    .message-meta {
+        font-size: 0.7em; /* Más pequeño para ser discreto */
+        color: var(--body-quiet-color);
+    }
+    .user-message .message-meta {
+        color: var(--button-fg); /* Mismo color que el texto del mensaje para legibilidad */
+        opacity: 0.8; /* Ligeramente atenuado */
+        text-align: right;
+    }
+    .bot-message .message-meta {
+        text-align: left;
+    }
+    .feedback-icons {
+        display: inline-block; /* Para alinear con el timestamp */
+        margin-left: 8px;
+    }
+    .feedback-icons .selected-like,
+    .feedback-icons .selected-dislike {
+        font-size: 1.2em; /* Iconos un poco más grandes */
+        vertical-align: middle;
+    }
+    .feedback-icons .selected-like {
+        color: var(--success-fg);
+    }
+    .feedback-icons .selected-dislike {
+        color: var(--error-fg);
+    }
+</style>
+{% endblock %}
+
+{% block coltype %}colM{% endblock %}
+{% block bodyclass %}{{ block.super }} app-app model-chatmessage change-form{% endblock %}
+
+{% block breadcrumbs %}
+    {# {{ block.super }} #}
+    <div class="breadcrumbs">
+        <a href="{% url 'admin:index' %}">{% translate 'Home' %}</a> &rsaquo;
+        <a href="{% url 'admin:app_chatmessage_changelist' %}">Visor de Chats (con filtros de mensajes)</a> &rsaquo;
+        {% if target_user %}
+            Conversación con {{ target_user.get_full_name|default:target_user.username }}
+        {% else %}
+            Detalle de Conversación
+        {% endif %}
+    </div>
+{% endblock %}
+
+{% block messages %}{% endblock %}
+
+{% block content_title %}
+    <h1>
+        {% if target_user %}
+            Conversación con {{ target_user.get_full_name|default:target_user.username }}
+        {% else %}
+            Detalle de Conversación
+        {% endif %}
+    </h1>
+{% endblock %}
+
+{% block content %}
+<div id="content-main">
+    <div class="module" style="display: flex; flex-direction: column; height: calc(100vh - 220px);"> {# Ajustar altura dinámicamente #}
+        <p style="margin-bottom: 10px;"><a href="{% url 'admin:app_chatmessage_changelist' %}" class="button">Volver a la lista de usuarios</a>
+                        <button id="delete-chat-button" class="button" style="margin-left: 10px; background-color: #ba2121; color: white;" data-user-id="{{ target_user.id }}" data-username="{{ target_user.username }}">Eliminar Chat de {{ target_user.username }}</button></p>
+
+        <div class="chat-container" style="flex-grow: 1;">
+            {% if target_user %}
+            <div class="chat-header">
+                Chat con {{ target_user.get_full_name|default:target_user.username }}
+            </div>
+            {% endif %}
+            <div class="chat-messages" id="chat-messages-list">
+                {% for msg in messages %}
+                    <div class="message {% if msg.is_user_message %}user-message{% else %}bot-message{% endif %}">
+                        <div class="chat-message-render-target" id="message-content-{{ forloop.counter }}"></div>
+                        {% with forloop.counter|stringformat:"s" as counter_as_string %}
+                        {% with "message-json-"|add:counter_as_string as script_id_val %}
+                            {{ msg.message|json_script:script_id_val }}
+                        {% endwith %}
+                        {% endwith %}
+                        <div class="message-meta">
+                            <span>{{ msg.timestamp|date:"d/m/Y H:i:s" }}</span>
+                            {% if not msg.is_user_message %}
+                                <span class="feedback-icons">
+                                    {% if msg.feedback is True %}
+                                        <span class="selected-like">👍</span>
+                                    {% elif msg.feedback is False %}
+                                        <span class="selected-dislike">👎</span>
+                                    {% else %}
+                                        <!-- Sin feedback aún -->
+                                    {% endif %}
+                                </span>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% empty %}
+                    <p style="text-align: center; margin-top: 20px; color: var(--body-quiet-color);">No hay mensajes en esta conversación.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    function formatResponse(text) {
+            if (text === null || typeof text === 'undefined') return '<p></p>';
+            if (typeof text !== 'string') text = String(text);
+            if (text.trim() === '') return '<p></p>';
+
+            let html = text;
+            const codeBlocks = [];
+            html = html.replace(/```(\w*)\n?([\s\S]+?)```/g, function(match, lang, codeContent) {
+                const escapedCode = codeContent.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                const langClass = lang ? ` class="language-${lang}"` : '';
+                codeBlocks.push(`<pre><code${langClass}>${escapedCode.trim()}</code></pre>`);
+                return `__CODEBLOCK_${codeBlocks.length - 1}__`;
+            });
+            html = html.replace(/<\|file_separator\|>/g, '\n---\n');
+            const segments = html.split(/(__CODEBLOCK_\d+__)/g);
+            for (let i = 0; i < segments.length; i++) {
+                if (segments[i].startsWith('__CODEBLOCK_')) continue;
+                let segment = segments[i];
+                segment = segment.replace(/^###\s+(.*$)/gim, '<h3>$1</h3>');
+                segment = segment.replace(/^##\s+(.*$)/gim, '<h2>$1</h2>');
+                segment = segment.replace(/^#\s+(.*$)/gim, '<h1>$1</h1>');
+                segment = segment.replace(/^\s*(?:---|\*\*\*|_|_|_)\s*$/gm, '<hr>');
+                segment = segment.replace(/\*\*\*([^*]+)\*\*\*/g, '<strong><em>$1</em></strong>');
+                segment = segment.replace(/___([^_]+)___/g, '<strong><em>$1</em></strong>');
+                segment = segment.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+                segment = segment.replace(/__([^_]+)__/g, '<strong>$1</strong>');
+                segment = segment.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+                segment = segment.replace(/_([^_]+)_/g, '<em>$1</em>');
+                segment = segment.replace(/`([^`]+)`/g, (m, code) => `<code>${code.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</code>`);
+                segment = segment.replace(/\[([^\]]+)\]\(([^\)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+                segments[i] = segment;
+            }
+            html = segments.join('');
+            
+            const finalOutputLines = [];
+            let inList = false;
+            let currentListType = '';
+            let currentParagraphLines = [];
+            let liOpen = false; // True if an <li> tag is open and expecting more content or a </li>
+
+            function flushParagraph() {
+                if (currentParagraphLines.length > 0) {
+                    const paragraphContent = currentParagraphLines.filter(l => l.trim() !== '').join('<br>');
+                    if (paragraphContent.trim() !== '') finalOutputLines.push(`<p>${paragraphContent}</p>`);
+                    currentParagraphLines = [];
+                }
+            }
+            function closeOpenLi() {
+                if (liOpen) {
+                    finalOutputLines.push('</li>');
+                    liOpen = false;
+                }
+            }
+
+            function closeList() {
+                closeOpenLi(); // Ensure any open <li> is closed before closing the list
+                if (inList) {
+                    finalOutputLines.push(`</${currentListType}>`);
+                    inList = false;
+                    currentListType = '';
+                }
+            }
+
+            html.split('\n').forEach(line => {
+                if (line.match(/^<(h[1-3]|hr|ul|ol|li|p|pre)/i) || line.match(/^__CODEBLOCK_\d+__$/)) {
+                    closeOpenLi(); flushParagraph(); closeList();
+                    finalOutputLines.push(line);
+                    return;
+                }
+
+                const olItemMatch = line.match(/^\s*(\d+\.)\s+(.*)/);
+                const ulItemMatch = line.match(/^\s*([-*+])\s+(.*)/);
+                let itemContent = null; let detectedListType = '';
+
+                if (olItemMatch) { itemContent = olItemMatch[2]; detectedListType = 'ol'; }
+                else if (ulItemMatch) { itemContent = ulItemMatch[2]; detectedListType = 'ul'; }
+
+                if (itemContent !== null) { // Current line IS a list item marker
+                    flushParagraph(); // Flush any paragraph first.
+
+                    if (!inList || currentListType !== detectedListType) {
+                        closeList(); // This will call closeOpenLi() then close the </ol> or </ul>
+                        finalOutputLines.push(`<${detectedListType}>`);
+                        inList = true; currentListType = detectedListType;
+                    }
+                    closeOpenLi(); // An old list item is now closed, a new one begins.
+                    finalOutputLines.push('<li>' + itemContent); // Start new list item
+                    liOpen = true;
+
+                } else if (inList && line.trim() !== '' && line.match(/^\s{2,}/)) { // Line is indented, belongs to current list item.
+                    finalOutputLines[finalOutputLines.length - 1] += '<br>' + line.trim();
+                } else { // Not a list item or a continuation
+                    closeList();
+                    currentParagraphLines.push(line);
+                }
+            });
+            
+            flushParagraph(); // Flush any remaining paragraph lines
+            closeList(); // Ensure any open list is closed at the end of the text.
+
+            let finalHtml = finalOutputLines.join('\n');
+
+            // Restore code blocks
+            finalHtml = finalHtml.replace(/__CODEBLOCK_(\d+)__/g, (match, index) => {
+                return codeBlocks[parseInt(index, 10)];
+            });
+            return finalHtml;
+        }
+
+    document.querySelectorAll('.chat-message-render-target').forEach(function(el) {
+        const scriptId = 'message-json-' + el.id.split('-')[2];
+        const scriptTag = document.getElementById(scriptId);
+        if (scriptTag) {
+            const messageJson = JSON.parse(scriptTag.textContent);
+            el.innerHTML = formatResponse(messageJson);
+        }
+    });
+
+    const deleteButton = document.getElementById('delete-chat-button');
+    if (deleteButton) {
+        deleteButton.addEventListener('click', function(event) {
+            event.preventDefault();
+            
+            const userId = this.getAttribute('data-user-id');
+            const username = this.getAttribute('data-username');
+            const url = "{% url 'app:admin_delete_user_chat' target_user.id %}";
+
+            if (confirm(`¿Estás seguro de que deseas eliminar TODAS las conversaciones de ${username} (ID: ${userId})? Esta acción no se puede deshacer.`)) {
+                
+                // Obtener el token CSRF del DOM (Django lo inserta con {% csrf_token %})
+                // Pero como este es un template de admin, es más seguro obtenerlo de una cookie
+                const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]')?.value || 
+                                  (document.cookie.split('; ').find(row => row.startsWith('csrftoken='))?.split('=')[1]);
+
+                fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': csrftoken
+                    }
+                })
+                .then(response => {
+                    if (!response.ok) {
+                        // Intenta leer el JSON de error, pero si falla, usa el texto de estado
+                        return response.json().then(errData => {
+                            throw new Error(errData.message || 'Error del servidor');
+                        }).catch(() => {
+                            throw new Error(response.statusText);
+                        });
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    if (data.status === 'success') {
+                        alert(data.message);
+                        // Redirige a la página anterior en el historial del navegador
+                        window.history.back();
+                    } else {
+                        // Muestra el mensaje de error específico del servidor
+                        alert('Error al eliminar el chat: ' + data.message);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error en la petición fetch:', error);
+                    alert('Error de red o del servidor al intentar eliminar el chat: ' + error.message);
+                });
+            }
+        });
+    }
+});
+</script>
+{% endblock %}
+
+{% block sidebar %}{% endblock %}

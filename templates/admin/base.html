@@ -1,0 +1,35 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block extrahead %}
+    {{ block.super }}
+    {% if customization.favicon %}
+        <link rel="icon" href="{{ customization.favicon.url }}">
+    {% endif %}
+    <link rel="stylesheet" type="text/css" href="{% static 'css/custom_admin.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'css/admin_metrics.css' %}">
+    
+    <!-- Plotly.js -->
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    
+    <style>
+        /* Estilos adicionales para el dashboard */
+        .dashboard-container {
+            padding: 20px;
+        }
+        
+        .dashboard-header {
+            margin-bottom: 30px;
+        }
+        
+        .dashboard-header h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .date-range {
+            color: #666;
+            font-style: italic;
+        }
+    </style>
+{% endblock %}

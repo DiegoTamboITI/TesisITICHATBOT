@@ -1,0 +1,16 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+
+{% block branding %}
+<div id="site-name">
+    <a href="{% url 'admin:index' %}" style="display: flex; align-items: center; gap: 8px;">
+        {% if customization.logo_light %}
+            <img src="{{ customization.logo_light.url }}" alt="{{ site_header }}" class="logo-light" style="height: 30px;">
+        {% endif %}
+        {% if customization.logo_dark %}
+            <img src="{{ customization.logo_dark.url }}" alt="{{ site_header }}" class="logo-dark" style="height: 30px;">
+        {% endif %}
+        <span style="display: inline-block; vertical-align: middle;">{{ site_header }}</span>
+    </a>
+</div>
+{% endblock %} 

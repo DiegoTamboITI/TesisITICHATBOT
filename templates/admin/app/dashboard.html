@@ -1,0 +1,27 @@
+{% extends "admin/index.html" %}
+{% load i18n static %}
+
+{% block sidebar %}
+    {{ block.super }}
+    
+    {% if show_metrics_link %}
+    <div class="app-{{ app.app_label }} module">
+        <table>
+            <caption>
+                <a href="{% url 'admin:metrics-dashboard' %}" class="section">
+                    📊 {% trans 'Métricas del Chatbot' %}
+                </a>
+            </caption>
+            <tr class="model-{{ model.object_name|lower }}">
+                <th scope="row">
+                    <a href="{% url 'admin:metrics-dashboard' %}" class="addlink">
+                        {% trans 'Ver Dashboard de Métricas' %}
+                    </a>
+                </th>
+                <td>&nbsp;</td>
+                <td class="">&nbsp;</td>
+            </tr>
+        </table>
+    </div>
+    {% endif %}
+{% endblock %}
